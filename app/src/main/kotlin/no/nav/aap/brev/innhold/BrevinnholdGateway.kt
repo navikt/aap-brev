@@ -7,6 +7,6 @@ import no.nav.aap.brev.kontrakt.Brevtype
 import no.nav.aap.brev.kontrakt.Språk
 
 interface BrevinnholdGateway {
-    fun hentBrev(brevtype: Brevtype, språk: Språk, avslagsårsaker: Set<AvslagsÅrsak>): Brev
+    fun hentBrev(brevtype: Brevtype, språk: Språk): Brev
     fun hentBrevmal(brevtype: Brevtype, språk: Språk): BrevmalJson
 }

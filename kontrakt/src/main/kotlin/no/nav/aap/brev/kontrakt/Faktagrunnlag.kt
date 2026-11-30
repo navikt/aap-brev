@@ -29,7 +29,7 @@ public const val FAKTAGRUNNLAG_AVSLAG_AARSAK: String = "AVSLAG_AARSAK"
 public const val FAKTAGRUNNLAG_TYPE_NAV_KONTOR_KLAGE_VURDERING: String = "NAV_KONTOR_KLAGE_VURDERING"
 public const val FAKTAGRUNNLAG_TYPE_NAY_KLAGE_VURDERING: String = "NAY_KLAGE_VURDERING"
 public const val FAKTAGRUNNLAG_TYPE_KLAGE: String = "KLAGE"
-public const val FAKTAGRUNNLAG_TYPE_FORLENGELSESÅRSAKER: String = "VEDTAKSLENGDE_FORLENGELSESÅRSAKER"
+public const val FAKTAGRUNNLAG_TYPE_VEDTAKSLENGDE_FORLENGELSESÅRSAK: String = "VEDTAKSLENGDE_FORLENGELSESÅRSAK"
 
 
 public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
@@ -55,7 +55,7 @@ public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
     NAV_KONTOR_KLAGE_VURDERING(FAKTAGRUNNLAG_TYPE_NAV_KONTOR_KLAGE_VURDERING),
     NAY_KLAGE_VURDERING(FAKTAGRUNNLAG_TYPE_NAY_KLAGE_VURDERING),
     KLAGE(FAKTAGRUNNLAG_TYPE_KLAGE),
-    VEDTAKSLENGDE_FORLENGELSESÅRSAKER(FAKTAGRUNNLAG_TYPE_FORLENGELSESÅRSAKER),
+    VEDTAKSLENGDE_FORLENGELSESÅRSAK(FAKTAGRUNNLAG_TYPE_VEDTAKSLENGDE_FORLENGELSESÅRSAK),
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type", visible = true)
@@ -292,10 +292,10 @@ public sealed class Faktagrunnlag(public val type: FaktagrunnlagType) {
         val navKontorVurdering: String? = null,
     ) : Faktagrunnlag(FaktagrunnlagType.KLAGE)
 
-    @JsonTypeName(FAKTAGRUNNLAG_TYPE_FORLENGELSESÅRSAKER)
+    @JsonTypeName(FAKTAGRUNNLAG_TYPE_VEDTAKSLENGDE_FORLENGELSESÅRSAK)
     public data class Forlengelsesårsaker(
-        val årsaker: Set<AvslagsÅrsak>
-    ) : Faktagrunnlag(FaktagrunnlagType.VEDTAKSLENGDE_FORLENGELSESÅRSAKER)
+        val årsak: AvslagsÅrsak
+    ) : Faktagrunnlag(FaktagrunnlagType.VEDTAKSLENGDE_FORLENGELSESÅRSAK)
 
     public enum class AvslagsHjemmel {
         AVSLAG_11_2,

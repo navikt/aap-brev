@@ -2,7 +2,6 @@ package no.nav.aap.brev.innhold
 
 import no.nav.aap.brev.bestilling.BrevbestillingReferanse
 import no.nav.aap.brev.bestilling.BrevbestillingRepository
-import no.nav.aap.brev.kontrakt.AvslagsÅrsak
 import no.nav.aap.komponenter.dbconnect.DBConnection
 
 class BrevinnholdService(
@@ -18,9 +17,9 @@ class BrevinnholdService(
         }
     }
 
-    fun hentOgLagreBrev(referanse: BrevbestillingReferanse, avslagsårsaker: Set<AvslagsÅrsak> = emptySet()) {
+    fun hentOgLagreBrev(referanse: BrevbestillingReferanse) {
         val bestilling = brevbestillingRepository.hent(referanse)
-        val brev = brevinnholdGateway.hentBrev(bestilling.brevtype, bestilling.språk, avslagsårsaker)
+        val brev = brevinnholdGateway.hentBrev(bestilling.brevtype, bestilling.språk)
 
         brevbestillingRepository.oppdaterBrev(bestilling.referanse, brev)
     }

@@ -82,11 +82,7 @@ class BrevbestillingService(
         val bestillingId = resultat.brevbestilling.id
         val bestillingReferanse = resultat.brevbestilling.referanse
 
-        val vedtakslengdeAvslagsårsaker = faktagrunnlag
-            .filterIsInstance<Faktagrunnlag.Forlengelsesårsaker>()
-            .flatMap { it.årsaker }
-            .toSet()
-        brevinnholdService.hentOgLagreBrev(bestillingReferanse, vedtakslengdeAvslagsårsaker)
+        brevinnholdService.hentOgLagreBrev(bestillingReferanse)
 
         faktagrunnlagService.fyllInnFaktagrunnlag(bestillingReferanse, faktagrunnlag)
 
