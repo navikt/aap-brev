@@ -671,4 +671,87 @@ class BrevbyggerServiceTest : IntegrationTest() {
                 .doesNotContain(DelmalSpesifikasjon.FRITAK_MELDEPLIKT.id)
         }
     }
+
+    @Test
+    fun `velger refusjonsdelmal og sosialstønad ved refusjonskrav fra Nav-kontor`() {
+        val bestilling = opprettBrevbestilling(
+            brukV3 = true,
+            ferdigstillAutomatisk = false,
+            brevtype = Brevtype.INNVILGELSE
+        ).brevbestilling
+
+        lateinit var refusjonsvalg: Brevmal.TeksteditorElement.Valg
+
+        oppdaterBrevmal(bestilling.id, BrevmalBuilder.builder {
+            delmal {
+                _id = DelmalSpesifikasjon.REFUSJONSKRAV.id
+                obligatorisk = false
+                refusjonsvalg = valg {
+                    alternativ(kategori = null)
+                    alternativ(kategori = KjentKategori.HAR_REFUSJONSKRAV_NAVKONTOR.name)
+                }
+            }
+        })
+
+        lagreInitiellBrevdata(
+            bestilling.referanse,
+            setOf(
+                Faktagrunnlag.ForholdTilAndreYtelser(
+                    fradragAndreYtelser = emptyList(),
+                    reduksjonArbeidsgiver = emptyList(),
+                    refusjonskravTjenestepensjon = null,
+                    refusjonskravNavkontor =
+                        Faktagrunnlag.ForholdTilAndreYtelser.RefusjonskravNavkontor(
+                            fraOgMed = LocalDate.of(2026, 1, 1),
+                            tilOgMed = LocalDate.of(2026, 1, 31)
+                        ),
+                    samordningAndreYtelser = emptyList(),
+                    samordningBarnepensjon = emptyList(),
+                    samordningUføre = emptyList(),
+                    sykestipend = emptyList()
+                )
+            )
+        )
+
+        val brevdata = requireNotNull(hentBestilling(bestilling.referanse).brevdata)
+        val forventetValg = Brevdata.Valg(
+            id = refusjonsvalg.valg._id,
+            key = refusjonsvalg.valg.alternativer[1]._key
+        )
+
+        assertThat(brevdata.delmaler)
+            .containsExactly(Brevdata.Delmal(DelmalSpesifikasjon.REFUSJONSKRAV.id))
+        assertThat(brevdata.automatiskValgteDelmalIder)
+            .containsExactly(DelmalSpesifikasjon.REFUSJONSKRAV.id)
+        assertThat(brevdata.valg).containsExactly(forventetValg)
+        assertThat(brevdata.automatiskValgteValg).containsExactly(forventetValg)
+    }
+
+    @Test
+    fun `velger ikke refusjonsdelmal uten refusjonskrav`() {
+        val bestilling = opprettBrevbestilling(
+            brukV3 = true,
+            ferdigstillAutomatisk = false,
+            brevtype = Brevtype.INNVILGELSE
+        ).brevbestilling
+
+        oppdaterBrevmal(bestilling.id, BrevmalBuilder.builder {
+            delmal {
+                _id = DelmalSpesifikasjon.REFUSJONSKRAV.id
+                obligatorisk = false
+                valg {
+                    alternativ(kategori = KjentKategori.HAR_REFUSJONSKRAV_NAVKONTOR.name)
+                }
+            }
+        })
+
+        lagreInitiellBrevdata(bestilling.referanse, emptySet())
+
+        val brevdata = requireNotNull(hentBestilling(bestilling.referanse).brevdata)
+
+        assertThat(brevdata.delmaler).isEmpty()
+        assertThat(brevdata.automatiskValgteDelmalIder).isEmpty()
+        assertThat(brevdata.valg).isEmpty()
+        assertThat(brevdata.automatiskValgteValg).isEmpty()
+    }
 }
