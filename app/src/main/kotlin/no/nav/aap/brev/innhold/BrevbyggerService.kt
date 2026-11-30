@@ -127,6 +127,12 @@ class BrevbyggerService(
                         ?.let { alleValgteDelmaler.add(it.delmal._id) }
                 }
 
+                if (HAR_REFUSJONSKRAV_NAVKONTOR in kategorier) {
+                    brevmal.delmaler
+                        .find { it.delmal._id == DelmalSpesifikasjon.REFUSJONSKRAV.id }
+                        ?.let { alleValgteDelmaler.add(it.delmal._id) }
+                }
+
             }
 
             Brevtype.AVSLAG -> {
