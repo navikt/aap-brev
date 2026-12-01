@@ -1,6 +1,6 @@
 [versions]
 komponenter = "3.0.3"
-tilgang = "1.0.244"
+tilgang = "1.0.247"
 
 [libraries]
 # Komponenter
