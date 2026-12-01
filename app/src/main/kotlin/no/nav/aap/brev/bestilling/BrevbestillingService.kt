@@ -10,7 +10,6 @@ import no.nav.aap.brev.innhold.FaktagrunnlagService
 import no.nav.aap.brev.innhold.alleFaktagrunnlag
 import no.nav.aap.brev.innhold.ikkeRedigerbartInnhold
 import no.nav.aap.brev.innhold.kanFerdigstillesAutomatisk
-import no.nav.aap.brev.journalføring.JournalpostId
 import no.nav.aap.brev.kontrakt.Brev
 import no.nav.aap.brev.kontrakt.BrevdataDto
 import no.nav.aap.brev.kontrakt.Brevtype
@@ -35,7 +34,6 @@ class BrevbestillingService(
     private val brevinnholdService: BrevinnholdService,
     private val faktagrunnlagService: FaktagrunnlagService,
     private val brevbyggerService: BrevbyggerService,
-    private val journalpostRepository: JournalpostRepository,
 ) {
 
     companion object {
@@ -50,7 +48,6 @@ class BrevbestillingService(
                 brevinnholdService = BrevinnholdService.konstruer(connection),
                 faktagrunnlagService = FaktagrunnlagService.konstruer(connection),
                 brevbyggerService = BrevbyggerService.konstruer(connection),
-                journalpostRepository = JournalpostRepository.konstruer(connection),
             )
         }
     }
@@ -231,12 +228,6 @@ class BrevbestillingService(
     fun hentMottakere(referanse: BrevbestillingReferanse): List<Mottaker> {
         val bestilling = brevbestillingRepository.hent(referanse)
         return mottakerRepository.hentMottakere(bestilling.id)
-    }
-
-    fun hentJournalpostIdForHovedmottaker(referanse: BrevbestillingReferanse): JournalpostId? {
-        return journalpostRepository.hentAlleFor(referanse)
-            .singleOrNull { it.mottaker.type == Mottaker.Type.HOVED }
-            ?.journalpostId
     }
 
     fun oppdaterMottakere(
