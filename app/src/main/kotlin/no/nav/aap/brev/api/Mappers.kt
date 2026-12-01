@@ -16,8 +16,7 @@ import java.util.UUID
 
 fun Brevbestilling.tilResponse(
     mottaker: MottakerDto? = null,
-    kopimottaker: MottakerDto? = null,
-    journalpostId: String? = null,
+    kopimottaker: MottakerDto? = null
 ): BrevbestillingResponse =
     BrevbestillingResponse(
         referanse = referanse.referanse,
@@ -32,7 +31,6 @@ fun Brevbestilling.tilResponse(
         status = utledStatus(status, prosesseringStatus),
         mottaker = mottaker,
         kopimottaker = kopimottaker,
-        journalpostId = journalpostId,
     )
 
 fun utledStatus(status: Status?, prosesseringStatus: ProsesseringStatus?): Status =

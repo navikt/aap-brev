@@ -16,5 +16,4 @@ public data class BrevbestillingResponse(
     val status: Status,
     val mottaker: MottakerDto? = null,
     val kopimottaker: MottakerDto? = null,
-    val journalpostId: String? = null,
 )
