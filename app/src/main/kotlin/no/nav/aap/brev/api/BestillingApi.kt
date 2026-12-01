@@ -151,7 +151,13 @@ fun NormalOpenAPIRoute.bestillingApi(dataSource: DataSource, personinfoGateway: 
                             val mottakere = service.hentMottakere(brevbestillingReferanse.brevbestillingReferanse)
                             val (mottaker, kopimottaker) = mottakere.tilMottakerOgKopimottaker()
 
-                            bestilling.tilResponse(mottaker, kopimottaker)
+                            bestilling.tilResponse(
+                                mottaker = mottaker,
+                                kopimottaker = kopimottaker,
+                                journalpostId = service.hentJournalpostIdForHovedmottaker(
+                                    brevbestillingReferanse.brevbestillingReferanse
+                                )?.id,
+                            )
                         }
 
                         respond(brevbestillingResponse)
