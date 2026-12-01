@@ -36,7 +36,7 @@ import java.time.Duration
 import java.time.temporal.ChronoUnit
 import java.util.*
 
-class AppTest {
+class BestillingApiTest {
 
     companion object {
         private val postgres = postgreSQLContainer()
