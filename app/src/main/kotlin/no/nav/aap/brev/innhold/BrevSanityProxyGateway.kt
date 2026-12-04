@@ -1,9 +1,12 @@
 package no.nav.aap.brev.innhold
 
+import io.ktor.http.URLBuilder
+import io.ktor.http.toURI
 import no.nav.aap.brev.bestilling.BrevmalJson
 import no.nav.aap.brev.bestilling.GenererPdfRequest
 import no.nav.aap.brev.bestilling.Pdf
 import no.nav.aap.brev.bestilling.PdfGatewayV2
+import no.nav.aap.brev.kontrakt.AvslagsÅrsak
 import no.nav.aap.brev.kontrakt.Brev
 import no.nav.aap.brev.kontrakt.Brevtype
 import no.nav.aap.brev.kontrakt.Språk
@@ -30,7 +33,7 @@ class BrevSanityProxyGateway : BrevinnholdGateway, PdfGatewayV2 {
 
     override fun hentBrev(
         brevtype: Brevtype,
-        språk: Språk
+        språk: Språk,
     ): Brev {
         val uri = baseUri.resolve("/api/mal?brevtype=$brevtype&sprak=$språk")
         val httpRequest = GetRequest(
