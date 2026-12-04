@@ -21,6 +21,8 @@
       <env name="INTEGRASJON_SAF_SCOPE" value="api://dev-fss.teamdokumenthandtering.saf/.default" />
       <env name="INTEGRASJON_NOM_URL" value="https://nom-api.intern.dev.nav.no/graphql" />
       <env name="INTEGRASJON_NOM_SCOPE" value="api://dev-gcp.nom.nom-api/.default" />
+      <env name="INTEGRASJON_NOM_SKJERMING_URL" value="http://skjermede-personer-pip.nom" />
+      <env name="INTEGRASJON_NOM_SKJERMING_SCOPE" value="api://dev-gcp.nom.skjermede-personer-pip/.default" />
       <env name="INTEGRASJON_NORG_URL" value="https://norg2.dev-fss-pub.nais.io" />
       <env name="INTEGRASJON_PDL_URL" value="https://pdl-api.dev-fss-pub.nais.io/graphql" />
       <env name="INTEGRASJON_PDL_SCOPE" value="api://dev-fss.pdl.pdl-api/.default" />
