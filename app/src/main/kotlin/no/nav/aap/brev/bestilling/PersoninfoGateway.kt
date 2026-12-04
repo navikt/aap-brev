@@ -7,5 +7,6 @@ interface PersoninfoGateway {
 data class Personinfo(
     val personIdent: String,
     val navn: String,
+    val harFortroligAdresse: Boolean,
     val harStrengtFortroligAdresse: Boolean
 )

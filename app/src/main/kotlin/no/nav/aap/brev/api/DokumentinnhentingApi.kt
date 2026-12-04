@@ -131,8 +131,12 @@ private fun utledSignatur(brukerFnr: String, navIdent: String): Signatur? {
     val personinfoV2Gateway = PdlGateway()
     val enhetGateway = NorgGateway()
     val personinfo = personinfoV2Gateway.hentPersoninfo(brukerFnr)
+
     return if (personinfo.harStrengtFortroligAdresse) {
         null
+    } else if (personinfo.harFortroligAdresse) {
+        val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
+        Signatur(navn = ansattInfo.navn, enhet = "NAV" )
     } else {
         val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
         val enhet = enhetGateway.hentEnheter(listOf(ansattInfo.enhetsnummer)).first()

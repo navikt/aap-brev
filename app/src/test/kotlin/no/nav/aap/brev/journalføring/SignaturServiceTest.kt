@@ -27,9 +27,30 @@ class SignaturServiceTest {
         val signaturer = signaturService.signaturer(
             listOf(SorterbarSignatur("navident", 0, Rolle.BESLUTTER, "1234")),
             Brevtype.INNVILGELSE,
-            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harStrengtFortroligAdresse = true)
+            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harFortroligAdresse = false, harStrengtFortroligAdresse = true)
         )
         assertThat(signaturer).isEmpty()
+    }
+
+    @Test
+    fun `signaturer viser navn og NAV som enhet ved fortrolig adresse`() {
+        every { ansattInfoGateway.hentAnsattInfo("navident") } returns AnsattInfo(
+            navIdent = "navident",
+            navn = "Ansattnavn1",
+            enhetsnummer = "4567",
+        )
+        every { enhetGateway.hentEnheter(any()) } returns listOf(
+            Enhet("4567", "Enhet som ikke skal vises", EnhetsType.LOKAL)
+        )
+
+        val signaturer = signaturService.signaturer(
+            listOf(SorterbarSignatur("navident", 0, Rolle.BESLUTTER, "4567")),
+            Brevtype.INNVILGELSE,
+            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harFortroligAdresse = true, harStrengtFortroligAdresse = false)
+        )
+        assertThat(signaturer).isEqualTo(listOf(
+            Signatur(navn = "Ansattnavn1", enhet = "NAV")
+        ))
     }
 
     @Test
@@ -62,6 +83,7 @@ class SignaturServiceTest {
             personinfo = Personinfo(
                 personIdent = randomBrukerIdent(),
                 navn = "navn",
+                harFortroligAdresse = false,
                 harStrengtFortroligAdresse = false
             )
         )
@@ -121,6 +143,7 @@ class SignaturServiceTest {
             personinfo = Personinfo(
                 personIdent = randomBrukerIdent(),
                 navn = "navn",
+                harFortroligAdresse = false,
                 harStrengtFortroligAdresse = false
             )
         )
