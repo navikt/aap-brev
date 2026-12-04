@@ -35,6 +35,7 @@ class PdfServiceTest {
     private val personinfo = Personinfo(
         personIdent = randomBrukerIdent(),
         navn = "Test Testesen",
+        harFortroligAdresse = false,
         harStrengtFortroligAdresse = false,
     )
 

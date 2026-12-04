@@ -18,6 +18,7 @@ class SignaturService(
 ) {
 
     private val NAY_AAP_ENHET = "4491"
+    private val ENHET_FORTROLIG = "NAV"
 
     companion object {
         fun konstruer(): SignaturService {
@@ -55,9 +56,16 @@ class SignaturService(
         return sorterteSignaturer.map { signatur ->
             val enhetsnummer = navIdentTilEnhet.getValue(signatur.navIdent)
             val enhet = enheter.getValue(enhetsnummer)
+            val enhetSignatur =
+                if (personinfo.harFortroligAdresse)
+                    ENHET_FORTROLIG
+                else if (brukEnhetsTypeNavn(brevtype))
+                    enhet.enhetstypeNavn
+                else
+                    enhet.navn
             Signatur(
                 navn = navIdentTilAnsattInfo.getValue(signatur.navIdent).navn,
-                enhet = if (brukEnhetsTypeNavn(brevtype)) enhet.enhetstypeNavn else enhet.navn
+                enhet = enhetSignatur
             )
         }
     }
