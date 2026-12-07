@@ -40,6 +40,8 @@ import no.nav.aap.tilgang.Operasjon
 import no.nav.aap.tilgang.authorizedPost
 import org.slf4j.LoggerFactory
 
+private val ENHET_FORTROLIG = "NAV"
+
 fun NormalOpenAPIRoute.dokumentinnhentingApi(
     journalføringGateway: JournalføringGateway,
     arkivoppslagGateway: ArkivoppslagGateway,
@@ -136,7 +138,7 @@ private fun utledSignatur(brukerFnr: String, navIdent: String): Signatur? {
         null
     } else if (personinfo.harFortroligAdresse) {
         val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
-        Signatur(navn = ansattInfo.navn, enhet = "NAV" )
+        Signatur(navn = ansattInfo.navn, enhet = ENHET_FORTROLIG)
     } else {
         val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
         val enhet = enhetGateway.hentEnheter(listOf(ansattInfo.enhetsnummer)).first()
