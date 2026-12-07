@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":kontrakt"))
 
     implementation(kelvinLibs.hikaricp)
+    implementation(kelvinLibs.caffeine)
 
     api(libs.gateway)
     implementation(kelvinLibs.unleash.client.java)

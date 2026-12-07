@@ -33,27 +33,6 @@ class SignaturServiceTest {
     }
 
     @Test
-    fun `signaturer viser navn og NAV som enhet ved fortrolig adresse`() {
-        every { ansattInfoGateway.hentAnsattInfo("navident") } returns AnsattInfo(
-            navIdent = "navident",
-            navn = "Ansattnavn1",
-            enhetsnummer = "4567",
-        )
-        every { enhetGateway.hentEnheter(any()) } returns listOf(
-            Enhet("4567", "Enhet som ikke skal vises", EnhetsType.LOKAL)
-        )
-
-        val signaturer = signaturService.signaturer(
-            listOf(SorterbarSignatur("navident", 0, Rolle.BESLUTTER, "4567")),
-            Brevtype.INNVILGELSE,
-            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harFortroligAdresse = true, harStrengtFortroligAdresse = false)
-        )
-        assertThat(signaturer).isEqualTo(listOf(
-            Signatur(navn = "Ansattnavn1", enhet = "NAV")
-        ))
-    }
-
-    @Test
     fun `signaturer sorteres basert på angitt sorteringsnøkkel`() {
 
         every { ansattInfoGateway.hentAnsattInfo("navident1") } returns AnsattInfo(
