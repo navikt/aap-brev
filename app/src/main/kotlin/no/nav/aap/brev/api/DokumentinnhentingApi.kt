@@ -147,20 +147,14 @@ private fun utledSignatur(brukerFnr: String, navIdent: String, unleashGateway: U
     val enhetGateway = NorgGateway()
 
     val personinfo = personinfoV2Gateway.hentPersoninfo(brukerFnr)
-    val erSkjermetEgenAnsatt =
-        if (unleashGateway.isEnabled(BrevFeature.FjernEnhetFraSignaturForSkjermede)) {
-            NomSkjermingGateway().erSkjermet(brukerFnr)
-        } else {
-            false
-        }
 
     return if (personinfo.harStrengtFortroligAdresse) {
         null
     } else if (
         unleashGateway.isEnabled(BrevFeature.FjernEnhetFraSignaturForSkjermede) && (
-            personinfo.harFortroligAdresse ||
-            erSkjermetEgenAnsatt
-    )) {
+            personinfo.harFortroligAdresse || NomSkjermingGateway().erSkjermet(brukerFnr)
+        )
+    ) {
         val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
         Signatur(navn = ansattInfo.navn, enhet = ENHET_FORTROLIG)
     } else {
