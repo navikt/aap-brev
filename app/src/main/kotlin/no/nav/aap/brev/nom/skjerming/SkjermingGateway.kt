@@ -19,10 +19,10 @@ interface SkjermingGateway {
 }
 
 class NomSkjermingGateway : SkjermingGateway {
-    private val url = URI.create(requiredConfigForKey("INTEGRASJON_NOM_URL"))
+    private val url = URI.create(requiredConfigForKey("INTEGRASJON_NOM_SKJERMING_URL"))
 
     private val config = ClientConfig(
-        scope = requiredConfigForKey("INTEGRASJON_NOM_SCOPE"),
+        scope = requiredConfigForKey("INTEGRASJON_NOM_SKJERMING_SCOPE"),
     )
 
     private val client = RestClient.withDefaultResponseHandler(
