@@ -36,6 +36,11 @@ spec:
         pointInTimeRecovery: true
         databases:
           - name: brev
+  startup:
+    path: /actuator/live
+    initialDelay: 25
+    periodSeconds: 5
+    failureThreshold: 8
   liveness:
     path: /actuator/live
     initialDelay: 3
