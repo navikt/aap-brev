@@ -29,6 +29,7 @@ public const val FAKTAGRUNNLAG_AVSLAG_AARSAK: String = "AVSLAG_AARSAK"
 public const val FAKTAGRUNNLAG_TYPE_NAV_KONTOR_KLAGE_VURDERING: String = "NAV_KONTOR_KLAGE_VURDERING"
 public const val FAKTAGRUNNLAG_TYPE_NAY_KLAGE_VURDERING: String = "NAY_KLAGE_VURDERING"
 public const val FAKTAGRUNNLAG_TYPE_KLAGE: String = "KLAGE"
+public const val FAKTAGRUNNLAG_TYPE_FLERE_PERIODER_MED_11_6_OG_11_18: String = "FLERE_PERIODER_MED_11_6_OG_11_18"
 
 
 public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
@@ -54,10 +55,17 @@ public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
     NAV_KONTOR_KLAGE_VURDERING(FAKTAGRUNNLAG_TYPE_NAV_KONTOR_KLAGE_VURDERING),
     NAY_KLAGE_VURDERING(FAKTAGRUNNLAG_TYPE_NAY_KLAGE_VURDERING),
     KLAGE(FAKTAGRUNNLAG_TYPE_KLAGE),
+    FLERE_PERIODER_MED_11_6_OG_11_18(FAKTAGRUNNLAG_TYPE_FLERE_PERIODER_MED_11_6_OG_11_18),
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type", visible = true)
 public sealed class Faktagrunnlag(public val type: FaktagrunnlagType) {
+    /** Angir om brukeren har flere AAP-perioder som samlet omfatter både § 11-6 og § 11-18. */
+    @JsonTypeName(FAKTAGRUNNLAG_TYPE_FLERE_PERIODER_MED_11_6_OG_11_18)
+    public data class FlerePerioderMed11_6Og11_18(
+        val verdi: Boolean,
+    ) : Faktagrunnlag(FaktagrunnlagType.FLERE_PERIODER_MED_11_6_OG_11_18)
+
     @JsonTypeName(FAKTAGRUNNLAG_TYPE_AAP_FOM_DATO)
     public data class AapFomDato(
         val dato: LocalDate
