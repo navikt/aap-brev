@@ -97,6 +97,8 @@ spec:
         - application: tilgang
         - application: brev-sanity-proxy
         - application: pdfgenerator-saksbehandling
+        - application: skjermede-personer-pip
+          namespace: nom
         - application: nom-api
           namespace: nom
         - application: norg2
