@@ -1,6 +1,7 @@
 package no.nav.aap.brev.innhold
 
 enum class KjentKategori {
+    HAR_FLERE_PERIODER_MED_11_6_OG_11_18,
     HAR_BARNETILLEGG,
     HAR_FRADRAG_ANDRE_YTELSER,
     HAR_REDUKSJON_ARBEIDSGIVER,

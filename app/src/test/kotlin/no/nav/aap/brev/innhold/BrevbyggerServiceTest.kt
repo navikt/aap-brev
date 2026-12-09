@@ -20,11 +20,57 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.NullSource
+import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.Year
 
 class BrevbyggerServiceTest : IntegrationTest() {
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(booleans = [true, false])
+    fun `velger tekst for flere perioder med 11-6 og 11-18 bare når flagget er sant`(verdi: Boolean?) {
+        val bestilling = opprettBrevbestilling(
+            brukV3 = true,
+            ferdigstillAutomatisk = false,
+            brevtype = Brevtype.VEDTAK_11_18
+        ).brevbestilling
+        lateinit var forventetValg: Brevmal.TeksteditorElement.Valg
+        lateinit var forventetBetingetTekst: Brevmal.TeksteditorElement.BetingetTekst
+
+        oppdaterBrevmal(bestilling.id, BrevmalBuilder.builder {
+            delmal {
+                obligatorisk = true
+                forventetValg = valg {
+                    alternativ(kategori = KjentKategori.HAR_FLERE_PERIODER_MED_11_6_OG_11_18.name)
+                }
+                forventetBetingetTekst = betingetTekst(
+                    listOf(KjentKategori.HAR_FLERE_PERIODER_MED_11_6_OG_11_18.name)
+                )
+            }
+        })
+
+        val faktagrunnlag = verdi?.let { setOf(Faktagrunnlag.FlerePerioderMed11_6Og11_18(it)) } ?: emptySet()
+        lagreInitiellBrevdata(bestilling.referanse, faktagrunnlag)
+
+        val brevdata = requireNotNull(hentBestilling(bestilling.referanse).brevdata)
+        if (verdi == true) {
+            assertThat(brevdata.valg).containsExactly(
+                Brevdata.Valg(forventetValg.valg._id, forventetValg.valg.alternativer.single()._key)
+            )
+            assertThat(brevdata.betingetTekst)
+                .containsExactly(Brevdata.BetingetTekst(forventetBetingetTekst.tekst._id))
+        } else {
+            assertThat(brevdata.valg).isEmpty()
+            assertThat(brevdata.betingetTekst).isEmpty()
+        }
+        assertThat(brevdata.automatiskValgteValg).isEqualTo(brevdata.valg)
+        assertThat(brevdata.faktagrunnlag).isEmpty()
+    }
 
     @Test
     fun `lagrer initielle brevdata`() {
@@ -671,6 +717,31 @@ class BrevbyggerServiceTest : IntegrationTest() {
                 .doesNotContain(DelmalSpesifikasjon.FRITAK_MELDEPLIKT.id)
         }
     }
+
+    @Test
+    fun `velger hele perioden med AAP automatisk ved VEDTAK_11_18`() {
+        val bestilling = opprettBrevbestilling(
+            brukV3 = true,
+            ferdigstillAutomatisk = false,
+            brevtype = Brevtype.VEDTAK_11_18
+        ).brevbestilling
+
+        oppdaterBrevmal(bestilling.id, BrevmalBuilder.builder {
+            delmal {
+                _id = DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id
+                obligatorisk = false
+            }
+        })
+
+        lagreInitiellBrevdata(bestilling.referanse, emptySet())
+
+        val brevdata = requireNotNull(hentBestilling(bestilling.referanse).brevdata)
+        assertThat(brevdata.delmaler)
+            .containsExactly(Brevdata.Delmal(DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id))
+        assertThat(brevdata.automatiskValgteDelmalIder)
+            .containsExactly(DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id)
+    }
+
 
     @Test
     fun `velger refusjonsdelmal og sosialstønad ved refusjonskrav fra Nav-kontor`() {
