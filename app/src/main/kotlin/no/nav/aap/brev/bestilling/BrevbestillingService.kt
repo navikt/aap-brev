@@ -478,6 +478,8 @@ class BrevbestillingService(
             "Mottakerliste kan ikke være tom"
         }
 
+        validerUnikeMottakerIdenter(mottakere)
+
         mottakere.forEach { mottaker ->
             val harIdent = mottaker.ident != null && mottaker.identType != null
 
@@ -492,6 +494,13 @@ class BrevbestillingService(
             valider(harIdent || harNavnOgAdresse) {
                 "Mottaker må være oppgitt med enten ident og identType, eller navn og adresse."
             }
+        }
+    }
+
+    private fun validerUnikeMottakerIdenter(mottakere: List<Mottaker>) {
+        val identer = mottakere.mapNotNull { it.ident }
+        valider(identer.size == identer.toSet().size) {
+            "Flere mottakere kan ikke ha samme ident."
         }
     }
 }

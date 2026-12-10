@@ -8,8 +8,10 @@ import no.nav.aap.brev.feil.ValideringsfeilException
 import no.nav.aap.komponenter.httpklient.exception.ApiErrorCode
 import no.nav.aap.komponenter.httpklient.exception.ApiException
 import no.nav.aap.komponenter.httpklient.exception.InternfeilException
+import no.nav.aap.komponenter.log.SECURE_LOGGER
 import org.slf4j.LoggerFactory
 import java.net.http.HttpTimeoutException
+import java.sql.SQLException
 
 object StatusPagesConfigHelper {
     fun setup(): StatusPagesConfig.() -> Unit = {
@@ -52,6 +54,13 @@ object StatusPagesConfigHelper {
                 is ApiException -> {
                     logger.warn(cause.message, cause)
                     call.respondWithError(cause)
+                }
+
+                is SQLException -> {
+                    logger.error("SQL-feil av type ${cause.javaClass.name}. Se team-logs for flere detaljer.")
+                    SECURE_LOGGER.error("SQL-feil: ", cause)
+
+                    call.respondWithError(InternfeilException("En feil i systemet oppsto. Prøv igjen om litt."))
                 }
 
                 else -> {
