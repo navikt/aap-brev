@@ -9,12 +9,6 @@ beskrivelse: https://aap-sysdoc.ansatt.nav.no/funksjonalitet/Brev/teknisk/
 
 APIene er dokumentert med Swagger: https://aap-brev.intern.dev.nav.no/swagger-ui/index.html
 
-### Vedtaksbrev om utenlandsopphold
-
-Bestilleren bruker `INNVILGELSE_UTENLANDSOPPHOLD`, `DELVIS_INNVILGELSE_UTENLANDSOPPHOLD` eller
-`AVSLAG_UTENLANDSOPPHOLD`. Før bestilleren tar dem i bruk, må Sanity-proxyen kunne hente en publisert mal for
-hver brevtype og hvert språk som brukes.
-
 ## Komme i gang
 
 Bruker Gradle wrapper, så bare klon og kjør `./gradlew build`.
