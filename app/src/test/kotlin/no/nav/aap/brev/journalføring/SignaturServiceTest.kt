@@ -15,12 +15,34 @@ import no.nav.aap.brev.organisasjon.NorgGateway
 import no.nav.aap.brev.test.randomBrukerIdent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 
 class SignaturServiceTest {
 
     private val ansattInfoGateway = mockk<NomInfoGateway>()
     private val enhetGateway = mockk<NorgGateway>()
     private val signaturService = SignaturService(ansattInfoGateway, enhetGateway)
+
+    @ParameterizedTest
+    @EnumSource(Brevtype::class, names = [
+        "INNVILGELSE_UTENLANDSOPPHOLD",
+        "DELVIS_INNVILGELSE_UTENLANDSOPPHOLD",
+        "AVSLAG_UTENLANDSOPPHOLD",
+    ])
+    fun `vedtak om utenlandsopphold signeres med enhetsnavn`(brevtype: Brevtype) {
+        every { ansattInfoGateway.hentAnsattInfo("navident") } returns AnsattInfo("navident", "Ansattnavn", "1234")
+        every { enhetGateway.hentEnheter(listOf("1234")) } returns
+            listOf(Enhet("1234", "Nav Teststed", EnhetsType.LOKAL))
+
+        val signaturer = signaturService.signaturer(
+            listOf(SorterbarSignatur("navident", 0, Rolle.BESLUTTER, "1234")),
+            brevtype,
+            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harStrengtFortroligAdresse = false),
+        )
+
+        assertThat(signaturer).containsExactly(Signatur(navn = "Ansattnavn", enhet = "Nav Teststed"))
+    }
 
     @Test
     fun `signaturer vises ikke ved strengt fortrolig adresse`() {
