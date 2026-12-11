@@ -31,19 +31,26 @@ import no.nav.aap.brev.organisasjon.AnsattInfoGateway
 import no.nav.aap.brev.organisasjon.NomInfoGateway
 import no.nav.aap.brev.organisasjon.NorgGateway
 import no.nav.aap.brev.person.PdlGateway
+import no.nav.aap.brev.unleash.BrevFeature
+import no.nav.aap.brev.unleash.FeatureToggle
+import no.nav.aap.brev.unleash.UnleashGateway
 import no.nav.aap.brev.util.TimeUtils.formaterFullLengde
 import no.nav.aap.komponenter.httpklient.httpclient.error.BadRequestHttpResponsException
 import no.nav.aap.komponenter.miljo.Miljø
 import no.nav.aap.komponenter.miljo.MiljøKode
+import no.nav.aap.oppgave.klienter.nom.skjerming.NomSkjermingGateway
 import no.nav.aap.tilgang.AuthorizationBodyPathConfig
 import no.nav.aap.tilgang.Operasjon
 import no.nav.aap.tilgang.authorizedPost
 import org.slf4j.LoggerFactory
 
+private val ENHET_FORTROLIG = "Nav"
+
 fun NormalOpenAPIRoute.dokumentinnhentingApi(
     journalføringGateway: JournalføringGateway,
     arkivoppslagGateway: ArkivoppslagGateway,
     pdfgeneratorSaksbehandlingGateway: PdfgeneratorSaksbehandlingGateway,
+    unleashGateway: UnleashGateway
 ) {
 
     val log = LoggerFactory.getLogger(this::class.java)
@@ -60,7 +67,11 @@ fun NormalOpenAPIRoute.dokumentinnhentingApi(
                 authorizationBodyPathConfig
             ) { _, request ->
 
-                val signatur = utledSignatur(brukerFnr = request.brukerFnr, navIdent = request.bestillerNavIdent)
+                val signatur = utledSignatur(
+                    brukerFnr = request.brukerFnr,
+                    navIdent = request.bestillerNavIdent,
+                    unleashGateway = unleashGateway
+                )
 
                 val pdfBrev = mapPdfBrev(request, signatur?.let { listOf(it) } ?: emptyList())
                 val pdf = pdfgeneratorSaksbehandlingGateway.genererPdf(pdfBrev)
@@ -113,7 +124,11 @@ fun NormalOpenAPIRoute.dokumentinnhentingApi(
             authorizedPost<Unit, Signatur, HentSignaturDokumentinnhentingRequest>(
                 authorizationBodyPathConfig
             ) { _, request ->
-                val signatur = utledSignatur(brukerFnr = request.brukerFnr, navIdent = request.bestillerNavIdent)
+                val signatur = utledSignatur(
+                    brukerFnr = request.brukerFnr,
+                    navIdent = request.bestillerNavIdent,
+                    unleashGateway = unleashGateway
+                )
 
                 if (signatur != null) {
                     respond(signatur)
@@ -125,14 +140,23 @@ fun NormalOpenAPIRoute.dokumentinnhentingApi(
     }
 }
 
-private fun utledSignatur(brukerFnr: String, navIdent: String): Signatur? {
+private fun utledSignatur(brukerFnr: String, navIdent: String, unleashGateway: UnleashGateway): Signatur? {
     val ansattInfoGateway: AnsattInfoGateway =
         if (Miljø.er() == MiljøKode.DEV) AnsattInfoDevGateway() else NomInfoGateway()
     val personinfoV2Gateway = PdlGateway()
     val enhetGateway = NorgGateway()
+
     val personinfo = personinfoV2Gateway.hentPersoninfo(brukerFnr)
+
     return if (personinfo.harStrengtFortroligAdresse) {
         null
+    } else if (
+        unleashGateway.isEnabled(BrevFeature.FjernEnhetFraSignaturForSkjermede) && (
+            personinfo.harFortroligAdresse || NomSkjermingGateway().erSkjermet(brukerFnr)
+        )
+    ) {
+        val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
+        Signatur(navn = ansattInfo.navn, enhet = ENHET_FORTROLIG)
     } else {
         val ansattInfo = ansattInfoGateway.hentAnsattInfo(navIdent)
         val enhet = enhetGateway.hentEnheter(listOf(ansattInfo.enhetsnummer)).first()
