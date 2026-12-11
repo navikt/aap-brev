@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.NullSource
 import org.junit.jupiter.params.provider.ValueSource
@@ -718,28 +719,46 @@ class BrevbyggerServiceTest : IntegrationTest() {
         }
     }
 
-    @Test
-    fun `velger hele perioden med AAP automatisk ved VEDTAK_11_18`() {
+    @ParameterizedTest
+    @CsvSource("true, false", "false, true", "true, true", "false, false", ",")
+    fun `velger periodiserte delmaler uavhengig og beholder hele perioden med AAP`(
+        harPeriodeMed11_6: Boolean?,
+        harPeriodeMed11_18: Boolean?,
+    ) {
         val bestilling = opprettBrevbestilling(
             brukV3 = true,
             ferdigstillAutomatisk = false,
             brevtype = Brevtype.VEDTAK_11_18
         ).brevbestilling
+        val helePeriodenId = DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id
+        val periodisert11_6Id = DelmalSpesifikasjon.PERIODISERT_11_6.id
+        val periodisert11_18Id = DelmalSpesifikasjon.PERIODISERT_11_18.id
 
         oppdaterBrevmal(bestilling.id, BrevmalBuilder.builder {
-            delmal {
-                _id = DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id
-                obligatorisk = false
+            listOf(helePeriodenId, periodisert11_6Id, periodisert11_18Id).forEach { delmalId ->
+                delmal {
+                    _id = delmalId
+                    obligatorisk = false
+                }
             }
         })
 
-        lagreInitiellBrevdata(bestilling.referanse, emptySet())
+        val faktagrunnlag = setOfNotNull(
+            harPeriodeMed11_6?.let { Faktagrunnlag.HarPeriodeMed11_6(it) },
+            harPeriodeMed11_18?.let { Faktagrunnlag.HarPeriodeMed11_18(it) },
+        )
+        lagreInitiellBrevdata(bestilling.referanse, faktagrunnlag)
 
+        val forventedeDelmalIder = listOfNotNull(
+            helePeriodenId,
+            periodisert11_6Id.takeIf { harPeriodeMed11_6 == true },
+            periodisert11_18Id.takeIf { harPeriodeMed11_18 == true },
+        )
         val brevdata = requireNotNull(hentBestilling(bestilling.referanse).brevdata)
         assertThat(brevdata.delmaler)
-            .containsExactly(Brevdata.Delmal(DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id))
+            .containsExactlyElementsOf(forventedeDelmalIder.map { Brevdata.Delmal(it) })
         assertThat(brevdata.automatiskValgteDelmalIder)
-            .containsExactly(DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id)
+            .containsExactlyElementsOf(forventedeDelmalIder)
     }
 
 
