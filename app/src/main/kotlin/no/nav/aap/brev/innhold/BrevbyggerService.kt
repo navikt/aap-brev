@@ -166,18 +166,6 @@ class BrevbyggerService(
 
             else -> {}
         }
-
-        val periodiserteDelmaler = faktagrunnlag.mapNotNull { grunnlag ->
-            when (grunnlag) {
-                is Faktagrunnlag.HarPeriodeMed11_6 -> DelmalSpesifikasjon.PERIODISERT_11_6.id.takeIf { grunnlag.verdi }
-                is Faktagrunnlag.HarPeriodeMed11_18 -> DelmalSpesifikasjon.PERIODISERT_11_18.id.takeIf { grunnlag.verdi }
-                else -> null
-            }
-        }.toSet()
-        brevmal.delmaler.asSequence()
-            .map { it.delmal._id }
-            .filterTo(alleValgteDelmaler) { it in periodiserteDelmaler }
-
         return alleValgteDelmaler.map { delmalId ->
             Brevdata.Delmal(id = delmalId)
         }

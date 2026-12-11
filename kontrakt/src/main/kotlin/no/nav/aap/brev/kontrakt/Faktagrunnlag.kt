@@ -30,8 +30,6 @@ public const val FAKTAGRUNNLAG_TYPE_NAV_KONTOR_KLAGE_VURDERING: String = "NAV_KO
 public const val FAKTAGRUNNLAG_TYPE_NAY_KLAGE_VURDERING: String = "NAY_KLAGE_VURDERING"
 public const val FAKTAGRUNNLAG_TYPE_KLAGE: String = "KLAGE"
 public const val FAKTAGRUNNLAG_TYPE_FLERE_PERIODER_MED_11_6_OG_11_18: String = "FLERE_PERIODER_MED_11_6_OG_11_18"
-public const val FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_6: String = "HAR_PERIODE_MED_11_6"
-public const val FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_18: String = "HAR_PERIODE_MED_11_18"
 
 
 public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
@@ -58,8 +56,6 @@ public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
     NAY_KLAGE_VURDERING(FAKTAGRUNNLAG_TYPE_NAY_KLAGE_VURDERING),
     KLAGE(FAKTAGRUNNLAG_TYPE_KLAGE),
     FLERE_PERIODER_MED_11_6_OG_11_18(FAKTAGRUNNLAG_TYPE_FLERE_PERIODER_MED_11_6_OG_11_18),
-    HAR_PERIODE_MED_11_6(FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_6),
-    HAR_PERIODE_MED_11_18(FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_18),
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type", visible = true)
@@ -69,18 +65,6 @@ public sealed class Faktagrunnlag(public val type: FaktagrunnlagType) {
     public data class FlerePerioderMed11_6Og11_18(
         val verdi: Boolean,
     ) : Faktagrunnlag(FaktagrunnlagType.FLERE_PERIODER_MED_11_6_OG_11_18)
-
-    /** Angir om brukeren har minst én AAP-periode etter § 11-6. */
-    @JsonTypeName(FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_6)
-    public data class HarPeriodeMed11_6(
-        val verdi: Boolean,
-    ) : Faktagrunnlag(FaktagrunnlagType.HAR_PERIODE_MED_11_6)
-
-    /** Angir om brukeren har minst én AAP-periode etter § 11-18. */
-    @JsonTypeName(FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_18)
-    public data class HarPeriodeMed11_18(
-        val verdi: Boolean,
-    ) : Faktagrunnlag(FaktagrunnlagType.HAR_PERIODE_MED_11_18)
 
     @JsonTypeName(FAKTAGRUNNLAG_TYPE_AAP_FOM_DATO)
     public data class AapFomDato(
