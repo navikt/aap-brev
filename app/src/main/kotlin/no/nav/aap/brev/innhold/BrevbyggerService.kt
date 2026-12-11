@@ -145,6 +145,17 @@ class BrevbyggerService(
                 brevmal.delmaler
                     .find { it.delmal._id == DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id }
                     ?.let { alleValgteDelmaler.add(it.delmal._id) }
+
+                if (faktagrunnlag.any { it is Faktagrunnlag.HarPeriodeMed11_6 && it.verdi }) {
+                    brevmal.delmaler
+                        .find { it.delmal._id == DelmalSpesifikasjon.PERIODISERT_11_6.id }
+                        ?.let { alleValgteDelmaler.add(it.delmal._id) }
+                }
+                if (faktagrunnlag.any { it is Faktagrunnlag.HarPeriodeMed11_18 && it.verdi }) {
+                    brevmal.delmaler
+                        .find { it.delmal._id == DelmalSpesifikasjon.PERIODISERT_11_18.id }
+                        ?.let { alleValgteDelmaler.add(it.delmal._id) }
+                }
             }
 
             Brevtype.KLAGE_OPPRETTHOLDELSE -> {
@@ -166,6 +177,7 @@ class BrevbyggerService(
 
             else -> {}
         }
+
         return alleValgteDelmaler.map { delmalId ->
             Brevdata.Delmal(id = delmalId)
         }
