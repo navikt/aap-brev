@@ -156,6 +156,12 @@ class BrevbyggerService(
                         .find { it.delmal._id == DelmalSpesifikasjon.PERIODISERT_11_18.id }
                         ?.let { alleValgteDelmaler.add(it.delmal._id) }
                 }
+                if (faktagrunnlag.any { it is Faktagrunnlag.Førstegangsbehandling && it.verdi }) {
+                    val beregningsdelmaler = setOf(DelmalSpesifikasjon.BEREGNING_1.id, DelmalSpesifikasjon.BEREGNING_2.id)
+                    brevmal.delmaler
+                        .filter { it.delmal._id in beregningsdelmaler }
+                        .mapTo(alleValgteDelmaler) { it.delmal._id }
+                }
             }
 
             Brevtype.KLAGE_OPPRETTHOLDELSE -> {

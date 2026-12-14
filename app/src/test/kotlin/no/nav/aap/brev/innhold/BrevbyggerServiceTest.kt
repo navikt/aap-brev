@@ -732,6 +732,14 @@ class BrevbyggerServiceTest : IntegrationTest() {
                 _id = DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id
                 obligatorisk = false
             }
+            delmal {
+                _id = DelmalSpesifikasjon.BEREGNING_1.id
+                obligatorisk = false
+            }
+            delmal {
+                _id = DelmalSpesifikasjon.BEREGNING_2.id
+                obligatorisk = false
+            }
         })
 
         lagreInitiellBrevdata(bestilling.referanse, emptySet())
@@ -741,6 +749,48 @@ class BrevbyggerServiceTest : IntegrationTest() {
             .containsExactly(Brevdata.Delmal(DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id))
         assertThat(brevdata.automatiskValgteDelmalIder)
             .containsExactly(DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "VEDTAK_11_18, true, true",
+        "VEDTAK_11_18, true, false",
+        "VEDTAK_11_18, false, true",
+        "INNVILGELSE, true, true",
+    )
+    fun `velger tilgjengelige beregningsdelmaler bare ved førstegangsbehandling av VEDTAK_11_18`(
+        brevtype: Brevtype,
+        førstegangsbehandling: Boolean,
+        harBeggeBeregningsdelmaler: Boolean,
+    ) {
+        val bestilling = opprettBrevbestilling(
+            brukV3 = true,
+            ferdigstillAutomatisk = false,
+            brevtype = brevtype,
+        ).brevbestilling
+        val beregningsdelmaler = listOfNotNull(
+            DelmalSpesifikasjon.BEREGNING_1.id,
+            DelmalSpesifikasjon.BEREGNING_2.id.takeIf { harBeggeBeregningsdelmaler },
+        )
+        oppdaterBrevmal(bestilling.id, BrevmalBuilder.builder {
+            beregningsdelmaler.forEach { delmalId ->
+                delmal {
+                    _id = delmalId
+                    obligatorisk = false
+                }
+            }
+        })
+
+        lagreInitiellBrevdata(bestilling.referanse, setOf(Faktagrunnlag.Førstegangsbehandling(førstegangsbehandling)))
+
+        val forventedeDelmaler = if (brevtype == Brevtype.VEDTAK_11_18 && førstegangsbehandling) {
+            beregningsdelmaler
+        } else {
+            emptyList()
+        }
+        val brevdata = requireNotNull(hentBestilling(bestilling.referanse).brevdata)
+        assertThat(brevdata.delmaler.map { it.id }).containsExactlyInAnyOrderElementsOf(forventedeDelmaler)
+        assertThat(brevdata.automatiskValgteDelmalIder).containsExactlyInAnyOrderElementsOf(forventedeDelmaler)
     }
 
     @ParameterizedTest

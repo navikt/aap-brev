@@ -12,4 +12,6 @@ enum class DelmalSpesifikasjon(val id: String) {
     HELE_PERIODEN_MED_AAP("d726931f-d432-4907-a552-0bebc8550de4"),
     PERIODISERT_11_6("fffc7447-9b62-4567-9cae-d483aec70b90"),
     PERIODISERT_11_18("3defc1f7-04f9-4c9a-ad56-4ae8442e6d6f"),
+    BEREGNING_1("ce1ab7bc-0e3b-4ffc-b4f0-f6462a004f40"),
+    BEREGNING_2("e98f4077-2683-4072-87ab-5ec97ab50834")
 }
