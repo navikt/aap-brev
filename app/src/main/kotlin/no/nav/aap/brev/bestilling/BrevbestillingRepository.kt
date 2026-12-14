@@ -18,6 +18,7 @@ interface BrevbestillingRepository {
         brevtype: Brevtype,
         språk: Språk,
         vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId? = null,
     ): Brevbestilling
 
     fun hent(referanse: BrevbestillingReferanse): Brevbestilling

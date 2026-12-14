@@ -25,6 +25,7 @@ data class Brevbestilling(
     val status: Status?,
     val prosesseringStatus: ProsesseringStatus?,
     val vedlegg: Set<Vedlegg>,
+    val arenaSaksId: ArenaSaksId? = null,
 ) {
     fun erBestillingMedBrevmal(): Boolean {
         return brev == null && brevmal != null && brevdata != null

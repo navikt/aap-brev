@@ -64,6 +64,7 @@ class BrevbestillingService(
         faktagrunnlag: Set<Faktagrunnlag>,
         vedlegg: Set<Vedlegg>,
         ferdigstillAutomatisk: Boolean,
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         val resultat = opprettBestilling(
             saksnummer = saksnummer,
@@ -73,6 +74,7 @@ class BrevbestillingService(
             brevtype = brevtype,
             språk = språk,
             vedlegg = vedlegg,
+            arenaSaksId = arenaSaksId,
         )
 
         if (resultat.alleredeOpprettet) {
@@ -120,6 +122,7 @@ class BrevbestillingService(
         vedlegg: Set<Vedlegg>,
         ferdigstillAutomatisk: Boolean,
         signaturer: List<SignaturGrunnlag> = emptyList(),
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         val resultat = opprettBestilling(
             saksnummer = saksnummer,
@@ -129,6 +132,7 @@ class BrevbestillingService(
             brevtype = brevtype,
             språk = språk,
             vedlegg = vedlegg,
+            arenaSaksId = arenaSaksId,
         )
 
         if (resultat.alleredeOpprettet) {
@@ -178,6 +182,7 @@ class BrevbestillingService(
         brevtype: Brevtype,
         språk: Språk,
         vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId?,
     ): OpprettBrevbestillingResultat {
         val eksisterendeBestilling = brevbestillingRepository.hent(unikReferanse)
         if (eksisterendeBestilling != null) {
@@ -190,6 +195,7 @@ class BrevbestillingService(
                     brevtype = brevtype,
                     språk = språk,
                     vedlegg = vedlegg,
+                    arenaSaksId = arenaSaksId,
                 )
             ) {
                 log.info("Fant eksisterende bestilling med referanse=${eksisterendeBestilling.referanse.referanse}")
@@ -202,7 +208,7 @@ class BrevbestillingService(
             }
         }
 
-        validerBestilling(saksnummer, vedlegg)
+        validerBestilling(saksnummer, brevtype, vedlegg, arenaSaksId)
 
         val bestilling = brevbestillingRepository.opprettBestilling(
             saksnummer = saksnummer,
@@ -212,6 +218,7 @@ class BrevbestillingService(
             brevtype = brevtype,
             språk = språk,
             vedlegg = vedlegg,
+            arenaSaksId = arenaSaksId,
         )
 
         log.info("Bestilling opprettet med referanse=${bestilling.referanse.referanse}")
@@ -335,7 +342,25 @@ class BrevbestillingService(
         )
     }
 
-    private fun validerBestilling(saksnummer: Saksnummer, vedlegg: Set<Vedlegg>) {
+    private fun validerBestilling(
+        saksnummer: Saksnummer,
+        brevtype: Brevtype,
+        vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId?,
+    ) {
+        if (brevtype.journalføresPåArenasak()) {
+            valider(arenaSaksId != null && arenaSaksId.id.isNotBlank()) {
+                "Brevtype $brevtype krever arenaSaksId."
+            }
+            valider(vedlegg.isEmpty()) {
+                "Brevtype $brevtype støtter ikke vedlegg."
+            }
+        } else {
+            valider(arenaSaksId == null) {
+                "Brevtype $brevtype støtter ikke arenaSaksId."
+            }
+        }
+
         if (vedlegg.isNotEmpty()) {
             vedlegg.forEach { (journalpostId, dokumentInfoId) ->
                 val journalpost = arkivoppslagGateway.hentJournalpost(journalpostId)
@@ -394,8 +419,10 @@ class BrevbestillingService(
         brevtype: Brevtype,
         språk: Språk,
         vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId?,
     ): Boolean {
         return eksisterendeBestilling.saksnummer == saksnummer &&
+                eksisterendeBestilling.arenaSaksId == arenaSaksId &&
                 eksisterendeBestilling.brukerIdent == brukerIdent &&
                 eksisterendeBestilling.behandlingReferanse == behandlingReferanse &&
                 eksisterendeBestilling.unikReferanse == unikReferanse &&

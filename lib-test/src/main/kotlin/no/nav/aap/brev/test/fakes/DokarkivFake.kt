@@ -19,6 +19,10 @@ fun feilJournalføringFor(eksternReferanse: String) {
 }
 private val referanseTilJournalpost = mutableMapOf<String, JournalpostId>()
 private val referanseTilJournalpostFinnesAllerede = mutableMapOf<String, Boolean>()
+private val mottatteJournalpostRequests = mutableMapOf<String, OpprettJournalpostRequest>()
+
+fun mottattJournalpostRequest(eksternReferanseId: String): OpprettJournalpostRequest? =
+    mottatteJournalpostRequests[eksternReferanseId]
 
 fun journalpostForBestilling(
     referanse: String,
@@ -34,6 +38,7 @@ fun Application.dokarkivFake() {
     routing {
         post("/rest/journalpostapi/v1/journalpost") {
             val request = DefaultJsonMapper.fromJson<OpprettJournalpostRequest>(call.receiveText())
+            mottatteJournalpostRequests[request.eksternReferanseId] = request
             if (feilJournalføringFor.contains(request.eksternReferanseId)) {
                 call.respond(HttpStatusCode.InternalServerError)
             }

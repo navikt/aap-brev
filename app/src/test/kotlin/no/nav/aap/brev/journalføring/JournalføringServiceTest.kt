@@ -2,6 +2,7 @@ package no.nav.aap.brev.journalføring
 
 import no.nav.aap.brev.IntegrationTest
 import no.nav.aap.brev.bestilling.Adresse
+import no.nav.aap.brev.bestilling.ArenaSaksId
 import no.nav.aap.brev.bestilling.Brevbestilling
 import no.nav.aap.brev.bestilling.BrevbestillingService
 import no.nav.aap.brev.bestilling.IdentType
@@ -11,6 +12,7 @@ import no.nav.aap.brev.bestilling.MottakerRepositoryImpl
 import no.nav.aap.brev.bestilling.NavnOgAdresse
 import no.nav.aap.brev.kontrakt.Brevtype
 import no.nav.aap.brev.test.fakes.journalpostForBestilling
+import no.nav.aap.brev.test.fakes.mottattJournalpostRequest
 import no.nav.aap.brev.test.randomBehandlingReferanse
 import no.nav.aap.brev.test.randomJournalpostId
 import no.nav.aap.komponenter.dbconnect.transaction
@@ -153,6 +155,48 @@ class JournalføringServiceTest : IntegrationTest() {
             val journalpost = journalpostRepository.hentAlleFor(referanse).single()
             assertEquals(forventetJournalpostId, journalpost.journalpostId)
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `journalfører på Kelvin-sak med saksnummer`(brukV3: Boolean) {
+        val bestilling = opprettBrevbestilling(
+            brukV3 = brukV3,
+            brevtype = Brevtype.INNVILGELSE,
+            ferdigstillAutomatisk = false,
+        ).brevbestilling
+
+        val request = ferdigstillOgJournalfør(bestilling)
+
+        assertThat(request.sak.fagsakId).isEqualTo(bestilling.saksnummer.nummer)
+        assertThat(request.sak.fagsaksystem).isEqualTo("KELVIN")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `journalfører på Arena-sak med arenaSaksId`(brukV3: Boolean) {
+        val arenaSaksId = ArenaSaksId("arena-123")
+        val bestilling = opprettBrevbestilling(
+            brukV3 = brukV3,
+            brevtype = Brevtype.VEDTAK_11_12_ARENA,
+            ferdigstillAutomatisk = false,
+            arenaSaksId = arenaSaksId,
+        ).brevbestilling
+
+        val request = ferdigstillOgJournalfør(bestilling)
+
+        assertThat(request.sak.fagsakId).isEqualTo(arenaSaksId.id)
+        assertThat(request.sak.fagsaksystem).isEqualTo("AO01")
+    }
+
+    private fun ferdigstillOgJournalfør(bestilling: Brevbestilling): OpprettJournalpostRequest {
+        val bestillingMottakerReferanse = "${bestilling.referanse.referanse}-1"
+        dataSource.transaction { connection ->
+            val mottakere = mottakereLikBrukerIdent(bestilling, bestillingMottakerReferanse)
+            BrevbestillingService.konstruer(connection).ferdigstill(bestilling.referanse, emptyList(), mottakere)
+            JournalføringService.konstruer(connection).journalførBrevbestilling(bestilling.referanse)
+        }
+        return checkNotNull(mottattJournalpostRequest(bestillingMottakerReferanse))
     }
 
     private fun mottakereLikBrukerIdent(

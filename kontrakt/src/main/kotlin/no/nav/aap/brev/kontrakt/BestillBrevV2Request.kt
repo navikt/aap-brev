@@ -13,4 +13,5 @@ public data class BestillBrevV2Request(
     val ferdigstillAutomatisk: Boolean,
     val signaturer: List<SignaturGrunnlag> = emptyList(),
     val vedlegg: Set<Vedlegg> = emptySet(),
+    val arenaSaksId: String? = null,
 )

@@ -5,6 +5,7 @@ import com.papsign.ktor.openapigen.route.response.respond
 import com.papsign.ktor.openapigen.route.response.respondWithStatus
 import com.papsign.ktor.openapigen.route.route
 import io.ktor.http.HttpStatusCode
+import no.nav.aap.brev.bestilling.ArenaSaksId
 import no.nav.aap.brev.bestilling.BehandlingReferanse
 import no.nav.aap.brev.bestilling.BrevbestillingReferanse
 import no.nav.aap.brev.bestilling.BrevbestillingService
@@ -76,6 +77,7 @@ fun NormalOpenAPIRoute.bestillingApi(dataSource: DataSource, personinfoGateway: 
                                         )
                                     }.toSet(),
                                     ferdigstillAutomatisk = request.ferdigstillAutomatisk,
+                                    arenaSaksId = request.arenaSaksId?.let { ArenaSaksId(it) },
                                 )
                             }
                             val httpStatusCode = if (bestillingResultat.alleredeOpprettet) {
@@ -114,9 +116,13 @@ fun NormalOpenAPIRoute.bestillingApi(dataSource: DataSource, personinfoGateway: 
                                         )
                                     }.toSet(),
                                     ferdigstillAutomatisk = request.ferdigstillAutomatisk,
-                                    signaturer = request.signaturer
+                                    signaturer = request.signaturer,
+                                    arenaSaksId = request.arenaSaksId?.let { ArenaSaksId(it) },
                                 )
                             }
+                            // Midlertidig: logger hele bestillingen for lokal testing. Fjernes før merge.
+                            if (Miljø.erLokal())
+                                logger.info("/v3/bestill brevbestilling: ${bestillingResultat.brevbestilling}")
                             val httpStatusCode = if (bestillingResultat.alleredeOpprettet) {
                                 HttpStatusCode.Conflict
                             } else {

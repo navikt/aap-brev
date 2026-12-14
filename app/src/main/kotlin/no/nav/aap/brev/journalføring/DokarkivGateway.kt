@@ -136,8 +136,8 @@ class DokarkivGateway : JournalføringGateway {
             journalfoerendeEnhet = MASKINELL_JOURNALFØRING_ENHET,
             journalposttype = JournalpostType.UTGAAENDE,
             sak = Sak(
-                fagsakId = journalføringData.saksnummer.nummer,
-                fagsaksystem = "KELVIN",
+                fagsakId = journalføringData.fagsak.fagsakId,
+                fagsaksystem = journalføringData.fagsak.fagsaksystem.kode,
                 sakstype = Sak.Type.FAGSAK
             ),
             tema = "AAP",

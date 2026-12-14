@@ -1,5 +1,6 @@
 package no.nav.aap.brev
 
+import no.nav.aap.brev.bestilling.ArenaSaksId
 import no.nav.aap.brev.bestilling.BehandlingReferanse
 import no.nav.aap.brev.bestilling.Brevbestilling
 import no.nav.aap.brev.bestilling.BrevbestillingId
@@ -62,6 +63,7 @@ abstract class IntegrationTest {
         faktagrunnlag: Set<Faktagrunnlag> = emptySet(),
         vedlegg: Set<Vedlegg> = emptySet(),
         ferdigstillAutomatisk: Boolean = Random.nextBoolean(),
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         return dataSource.transaction { connection ->
             val brevbestillingService = BrevbestillingService.konstruer(connection)
@@ -76,6 +78,7 @@ abstract class IntegrationTest {
                     faktagrunnlag = faktagrunnlag,
                     vedlegg = vedlegg,
                     ferdigstillAutomatisk = ferdigstillAutomatisk,
+                    arenaSaksId = arenaSaksId,
                 )
             } else {
                 brevbestillingService.opprettBestillingV2(
@@ -88,6 +91,7 @@ abstract class IntegrationTest {
                     faktagrunnlag = faktagrunnlag,
                     vedlegg = vedlegg,
                     ferdigstillAutomatisk = ferdigstillAutomatisk,
+                    arenaSaksId = arenaSaksId,
                 )
 
             }

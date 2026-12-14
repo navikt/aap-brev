@@ -14,7 +14,8 @@ import no.nav.aap.brev.bestilling.PdfBrev.Mottaker
 import no.nav.aap.brev.bestilling.PdfBrev.Mottaker.IdentType
 import no.nav.aap.brev.bestilling.PdfBrev.Tekstbolk
 import no.nav.aap.brev.bestilling.PdfgeneratorSaksbehandlingGateway
-import no.nav.aap.brev.bestilling.Saksnummer
+import no.nav.aap.brev.journalføring.Fagsak
+import no.nav.aap.brev.journalføring.Fagsaksystem
 import no.nav.aap.brev.journalføring.JournalføringData
 import no.nav.aap.brev.journalføring.JournalføringData.MottakerType
 import no.nav.aap.brev.journalføring.JournalføringGateway
@@ -70,7 +71,7 @@ fun NormalOpenAPIRoute.dokumentinnhentingApi(
                         mottakerIdent = request.mottakerHprnr,
                         mottakerNavn = request.mottakerNavn,
                         mottakerType = MottakerType.HPRNR,
-                        saksnummer = Saksnummer(request.saksnummer),
+                        fagsak = Fagsak(request.saksnummer, Fagsaksystem.KELVIN),
                         eksternReferanseId = request.eksternReferanseId.toString(),
                         tittelJournalpost = request.tittel,
                         tittelBrev = request.tittel,

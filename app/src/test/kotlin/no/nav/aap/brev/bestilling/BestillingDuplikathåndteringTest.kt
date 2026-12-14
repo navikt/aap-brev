@@ -68,6 +68,7 @@ class BestillingDuplikathåndteringTest : IntegrationTest() {
         språk: Språk = Språk.NB,
         faktagrunnlag: Set<Faktagrunnlag> = emptySet(),
         ferdigstillAutomatisk: Boolean = false,
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         return dataSource.transaction { connection ->
             val brevbestillingService = BrevbestillingService.konstruer(connection)
@@ -82,6 +83,7 @@ class BestillingDuplikathåndteringTest : IntegrationTest() {
                     faktagrunnlag = faktagrunnlag,
                     vedlegg = vedlegg,
                     ferdigstillAutomatisk = ferdigstillAutomatisk,
+                    arenaSaksId = arenaSaksId,
                 )
             } else {
                 brevbestillingService.opprettBestillingV2(
@@ -94,9 +96,61 @@ class BestillingDuplikathåndteringTest : IntegrationTest() {
                     faktagrunnlag = faktagrunnlag,
                     vedlegg = vedlegg,
                     ferdigstillAutomatisk = ferdigstillAutomatisk,
+                    arenaSaksId = arenaSaksId,
                 )
             }
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `håndterer duplikat bestilling med arenaSaksId`(brukV3: Boolean) {
+        val saksnummer = randomSaksnummer()
+        val brukerIdent = randomBrukerIdent()
+        val behandlingReferanse = randomBehandlingReferanse()
+        val unikReferanse = randomUnikReferanse()
+        val arenaSaksId = ArenaSaksId("arena-1")
+
+        val resultatFørste = opprettBestilling(
+            brukV3 = brukV3,
+            saksnummer = saksnummer,
+            brukerIdent = brukerIdent,
+            behandlingReferanse = behandlingReferanse,
+            unikReferanse = unikReferanse,
+            vedlegg = emptySet(),
+            brevtype = Brevtype.VEDTAK_11_12_ARENA,
+            arenaSaksId = arenaSaksId,
+        )
+        assertFalse(resultatFørste.alleredeOpprettet)
+
+        val resultatAndre = opprettBestilling(
+            brukV3 = brukV3,
+            saksnummer = saksnummer,
+            brukerIdent = brukerIdent,
+            behandlingReferanse = behandlingReferanse,
+            unikReferanse = unikReferanse,
+            vedlegg = emptySet(),
+            brevtype = Brevtype.VEDTAK_11_12_ARENA,
+            arenaSaksId = arenaSaksId,
+        )
+        assertTrue(resultatAndre.alleredeOpprettet)
+
+        val exception = assertThrows<IllegalStateException> {
+            opprettBestilling(
+                brukV3 = brukV3,
+                saksnummer = saksnummer,
+                brukerIdent = brukerIdent,
+                behandlingReferanse = behandlingReferanse,
+                unikReferanse = unikReferanse,
+                vedlegg = emptySet(),
+                brevtype = Brevtype.VEDTAK_11_12_ARENA,
+                arenaSaksId = ArenaSaksId("arena-2"),
+            )
+        }
+        assertEquals(
+            "Bestilling med unikReferanse=${unikReferanse.referanse} finnnes allerede, men er ikke samme bestilling.",
+            exception.message,
+        )
     }
 
     @ParameterizedTest
