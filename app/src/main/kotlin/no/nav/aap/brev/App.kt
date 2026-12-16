@@ -95,6 +95,7 @@ internal fun Application.server(dbConfig: DbConfig) {
                     journalføringGateway = arkivGateway,
                     arkivoppslagGateway = safGateway,
                     pdfgeneratorSaksbehandlingGateway = pdfgeneratorSaksbehandlingGateway,
+                    unleashGateway = UnleashGatewayImpl
                 )
                 distribusjonApi(dataSource)
                 motorApi(dataSource, påkrevdeRollerMotor)

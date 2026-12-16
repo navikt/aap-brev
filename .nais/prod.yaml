@@ -91,6 +91,8 @@ spec:
         - application: tilgang
         - application: brev-sanity-proxy
         - application: pdfgenerator-saksbehandling
+        - application: skjermede-personer-pip
+          namespace: nom
         - application: nom-api
           namespace: nom
         - application: norg2
@@ -143,6 +145,10 @@ spec:
       value: http://nom-api.nom/graphql
     - name: INTEGRASJON_NOM_SCOPE
       value: api://prod-gcp.nom.nom-api/.default
+    - name: INTEGRASJON_NOM_SKJERMING_URL
+      value: http://skjermede-personer-pip.nom
+    - name: INTEGRASJON_NOM_SKJERMING_SCOPE
+      value: api://prod-gcp.nom.skjermede-personer-pip/.default
 
     - name: INTEGRASJON_NORG_URL
       value: http://norg2.org
