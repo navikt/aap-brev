@@ -141,6 +141,29 @@ class BrevbyggerService(
                     ?.let { alleValgteDelmaler.add(it.delmal._id) }
             }
 
+            Brevtype.VEDTAK_11_18 -> {
+                brevmal.delmaler
+                    .find { it.delmal._id == DelmalSpesifikasjon.HELE_PERIODEN_MED_AAP.id }
+                    ?.let { alleValgteDelmaler.add(it.delmal._id) }
+
+                if (faktagrunnlag.any { it is Faktagrunnlag.HarPeriodeMed11_6 && it.verdi }) {
+                    brevmal.delmaler
+                        .find { it.delmal._id == DelmalSpesifikasjon.PERIODISERT_11_6.id }
+                        ?.let { alleValgteDelmaler.add(it.delmal._id) }
+                }
+                if (faktagrunnlag.any { it is Faktagrunnlag.HarPeriodeMed11_18 && it.verdi }) {
+                    brevmal.delmaler
+                        .find { it.delmal._id == DelmalSpesifikasjon.PERIODISERT_11_18.id }
+                        ?.let { alleValgteDelmaler.add(it.delmal._id) }
+                }
+                if (faktagrunnlag.any { it is Faktagrunnlag.Førstegangsbehandling && it.verdi }) {
+                    val beregningsdelmaler = setOf(DelmalSpesifikasjon.BEREGNING_1.id, DelmalSpesifikasjon.BEREGNING_2.id)
+                    brevmal.delmaler
+                        .filter { it.delmal._id in beregningsdelmaler }
+                        .mapTo(alleValgteDelmaler) { it.delmal._id }
+                }
+            }
+
             Brevtype.KLAGE_OPPRETTHOLDELSE -> {
                 brevmal.delmaler
                     .find { it.delmal._id == DelmalSpesifikasjon.KLAGE_VIDERESENDT.id }
@@ -160,6 +183,7 @@ class BrevbyggerService(
 
             else -> {}
         }
+
         return alleValgteDelmaler.map { delmalId ->
             Brevdata.Delmal(id = delmalId)
         }
@@ -182,6 +206,11 @@ class BrevbyggerService(
     private fun utledKategorier(faktagrunnlag: Set<Faktagrunnlag>): Set<KjentKategori> {
         var kategorier = faktagrunnlag.flatMap { faktagrunnlag ->
             when (faktagrunnlag) {
+                is Faktagrunnlag.FlerePerioderMed11_6Og11_18 -> {
+                    buildSet {
+                        leggTilHvis(KjentKategori.HAR_FLERE_PERIODER_MED_11_6_OG_11_18) { faktagrunnlag.verdi }
+                    }
+                }
 
                 is TilkjentYtelse -> {
                     buildSet {

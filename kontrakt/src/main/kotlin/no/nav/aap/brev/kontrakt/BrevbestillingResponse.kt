@@ -17,3 +17,10 @@ public data class BrevbestillingResponse(
     val mottaker: MottakerDto? = null,
     val kopimottaker: MottakerDto? = null,
 )
+
+public data class ForenkletBrevbestillingResponse(
+    val referanse: UUID,
+    val opprettet: LocalDateTime,
+    val brevtype: Brevtype,
+    val status: Status,
+)

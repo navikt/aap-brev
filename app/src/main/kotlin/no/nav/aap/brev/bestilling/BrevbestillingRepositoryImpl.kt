@@ -103,9 +103,11 @@ internal class BrevbestillingRepositoryImpl(private val connection: DBConnection
     }
 
     override fun hentAlleForSak(saksnummer: String): List<Brevbestilling> {
-        return connection.queryList(
-            "SELECT * FROM BREVBESTILLING WHERE SAKSNUMMER = ?"
-        ) {
+        return connection.queryList("""
+            SELECT * FROM BREVBESTILLING 
+            WHERE SAKSNUMMER = ? 
+            ORDER BY OPPRETTET_TID DESC
+        """) {
             setParams {
                 setString(1, saksnummer)
             }

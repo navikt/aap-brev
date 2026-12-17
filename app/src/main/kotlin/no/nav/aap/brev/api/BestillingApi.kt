@@ -8,6 +8,7 @@ import io.ktor.http.HttpStatusCode
 import no.nav.aap.brev.bestilling.ArenaSaksId
 import no.nav.aap.brev.bestilling.BehandlingReferanse
 import no.nav.aap.brev.bestilling.BrevbestillingReferanse
+import no.nav.aap.brev.bestilling.BrevbestillingRepository
 import no.nav.aap.brev.bestilling.BrevbestillingService
 import no.nav.aap.brev.bestilling.Mottaker
 import no.nav.aap.brev.bestilling.PdfService
@@ -27,6 +28,7 @@ import no.nav.aap.brev.kontrakt.Brev
 import no.nav.aap.brev.kontrakt.BrevbestillingResponse
 import no.nav.aap.brev.kontrakt.BrevdataDto
 import no.nav.aap.brev.kontrakt.FerdigstillBrevRequest
+import no.nav.aap.brev.kontrakt.ForenkletBrevbestillingResponse
 import no.nav.aap.brev.kontrakt.ForhandsvisBrevRequest
 import no.nav.aap.brev.kontrakt.GjenopptaBrevbestillingRequest
 import no.nav.aap.brev.kontrakt.HentSignaturerRequest
@@ -38,6 +40,7 @@ import no.nav.aap.komponenter.miljo.Miljø
 import no.nav.aap.tilgang.AuthorizationBodyPathConfig
 import no.nav.aap.tilgang.AuthorizationParamPathConfig
 import no.nav.aap.tilgang.Operasjon
+import no.nav.aap.tilgang.SakPathParam
 import no.nav.aap.tilgang.authorizedGet
 import no.nav.aap.tilgang.authorizedPost
 import no.nav.aap.tilgang.authorizedPut
@@ -303,6 +306,30 @@ fun NormalOpenAPIRoute.bestillingApi(dataSource: DataSource, personinfoGateway: 
                     }
                     respondWithStatus(HttpStatusCode.NoContent)
                 }
+            }
+        }
+
+        route("/brev/sak/{saksnummer}") {
+            authorizedGet<SaksnummerParam, List<ForenkletBrevbestillingResponse>>(
+                AuthorizationParamPathConfig(
+                    sakPathParam = SakPathParam("saksnummer"),
+                    operasjon = Operasjon.SE,
+                )
+            ) { params ->
+                val brevListe = dataSource.transaction(readOnly = true) { connection ->
+                    BrevbestillingRepository.konstruer(connection)
+                        .hentAlleForSak(params.saksnummer)
+                        .map {
+                            ForenkletBrevbestillingResponse(
+                                referanse = it.referanse.referanse,
+                                brevtype = it.brevtype,
+                                opprettet = it.opprettet,
+                                status = utledStatus(it.status, it.prosesseringStatus),
+                            )
+                        }
+                }
+
+                respond(brevListe)
             }
         }
     }

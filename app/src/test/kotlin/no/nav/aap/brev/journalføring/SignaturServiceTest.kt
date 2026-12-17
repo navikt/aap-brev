@@ -27,7 +27,7 @@ class SignaturServiceTest {
         val signaturer = signaturService.signaturer(
             listOf(SorterbarSignatur("navident", 0, Rolle.BESLUTTER, "1234")),
             Brevtype.INNVILGELSE,
-            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harStrengtFortroligAdresse = true)
+            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harFortroligAdresse = false, harStrengtFortroligAdresse = true)
         )
         assertThat(signaturer).isEmpty()
     }
@@ -62,6 +62,7 @@ class SignaturServiceTest {
             personinfo = Personinfo(
                 personIdent = randomBrukerIdent(),
                 navn = "navn",
+                harFortroligAdresse = false,
                 harStrengtFortroligAdresse = false
             )
         )
@@ -121,6 +122,7 @@ class SignaturServiceTest {
             personinfo = Personinfo(
                 personIdent = randomBrukerIdent(),
                 navn = "navn",
+                harFortroligAdresse = false,
                 harStrengtFortroligAdresse = false
             )
         )

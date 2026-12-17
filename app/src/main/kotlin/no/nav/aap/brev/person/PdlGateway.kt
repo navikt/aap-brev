@@ -46,6 +46,7 @@ class PdlGateway : PersoninfoGateway {
         return Personinfo(
             navn = pdlPerson.navn.single().navn(),
             personIdent = personIdent,
+            harFortroligAdresse = harFortroligAdresse(pdlPerson),
             harStrengtFortroligAdresse = harStrengtFortroligAdresse(pdlPerson),
         )
     }
@@ -53,6 +54,13 @@ class PdlGateway : PersoninfoGateway {
     private fun harStrengtFortroligAdresse(pdlPerson: PdlPerson): Boolean {
         return when (pdlPerson.adressebeskyttelse.gjeldende()?.gradering) {
             Gradering.STRENGT_FORTROLIG, Gradering.STRENGT_FORTROLIG_UTLAND -> true
+            else -> false
+        }
+    }
+
+    private fun harFortroligAdresse(pdlPerson: PdlPerson): Boolean {
+        return when (pdlPerson.adressebeskyttelse.gjeldende()?.gradering) {
+            Gradering.FORTROLIG -> true
             else -> false
         }
     }
