@@ -72,6 +72,11 @@ class BrevbestillingService(
         ferdigstillAutomatisk: Boolean,
         arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
+        valider(!brevtype.journalføresPåArenasak()) {
+            "Brevtype $brevtype støttes ikke i v2. Bruk /api/v3/bestill."
+        }
+        validerForespørsel(brevtype, vedlegg, ferdigstillAutomatisk, arenaSaksId)
+
         val resultat = opprettBestilling(
             saksnummer = saksnummer,
             brukerIdent = brukerIdent,
@@ -130,6 +135,8 @@ class BrevbestillingService(
         signaturer: List<SignaturGrunnlag> = emptyList(),
         arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
+        validerForespørsel(brevtype, vedlegg, ferdigstillAutomatisk, arenaSaksId)
+
         val resultat = opprettBestilling(
             saksnummer = saksnummer,
             brukerIdent = brukerIdent,
@@ -214,7 +221,7 @@ class BrevbestillingService(
             }
         }
 
-        validerBestilling(saksnummer, brevtype, vedlegg, arenaSaksId)
+        validerBestilling(saksnummer, brevtype, vedlegg)
 
         val bestilling = brevbestillingRepository.opprettBestilling(
             saksnummer = saksnummer,
@@ -348,25 +355,41 @@ class BrevbestillingService(
         )
     }
 
-    private fun validerBestilling(
-        saksnummer: Saksnummer,
+    // Sjekker som bare avhenger av forespørselen. Kjøres før duplikatsjekken,
+    // siden en gyldig duplikat alltid består dem.
+    private fun validerForespørsel(
         brevtype: Brevtype,
         vedlegg: Set<Vedlegg>,
+        ferdigstillAutomatisk: Boolean,
         arenaSaksId: ArenaSaksId?,
     ) {
         if (brevtype.journalføresPåArenasak()) {
-            valider(unleashGateway.isEnabled(BrevFeature.Vedtak1112Arena)) {
-                "Brevtype $brevtype er ikke aktivert."
-            }
             valider(arenaSaksId != null && arenaSaksId.id.isNotBlank()) {
                 "Brevtype $brevtype krever arenaSaksId."
             }
             valider(vedlegg.isEmpty()) {
                 "Brevtype $brevtype støtter ikke vedlegg."
             }
+            valider(ferdigstillAutomatisk) {
+                "Brevtype $brevtype må ferdigstilles automatisk."
+            }
         } else {
             valider(arenaSaksId == null) {
                 "Brevtype $brevtype støtter ikke arenaSaksId."
+            }
+        }
+    }
+
+    // Sjekker som avhenger av tilstand utenfor forespørselen (toggle, arkiv). Kjøres etter
+    // duplikatsjekken, slik at nye forsøk på en eksisterende bestilling gir samme svar.
+    private fun validerBestilling(
+        saksnummer: Saksnummer,
+        brevtype: Brevtype,
+        vedlegg: Set<Vedlegg>,
+    ) {
+        if (brevtype.journalføresPåArenasak()) {
+            valider(unleashGateway.isEnabled(BrevFeature.Vedtak1112Arena)) {
+                "Brevtype $brevtype er ikke aktivert."
             }
         }
 

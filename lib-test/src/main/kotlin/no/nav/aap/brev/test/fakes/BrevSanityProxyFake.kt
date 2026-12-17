@@ -155,6 +155,7 @@ fun Application.brevSanityProxyFake() {
             val brevtype = Brevtype.valueOf(checkNotNull(call.queryParameters.get("brevtype")))
             val brevmal = when (brevtype) {
                 Brevtype.FORVALTNINGSMELDING,
+                Brevtype.FORVALTNINGSMELDING_KANT_I_KANT,
                 Brevtype.VARSEL_OM_BESTILLING,
                 Brevtype.VEDTAK_11_12_ARENA -> BrevmalBuilder.builder {
                     kanSendesAutomatisk = true

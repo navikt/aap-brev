@@ -16,6 +16,7 @@ import no.nav.aap.brev.test.randomUnikReferanse
 import no.nav.aap.komponenter.dbconnect.transaction
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -174,59 +175,31 @@ class BestillingValideringTest : IntegrationTest() {
         return dokumenter.map { Vedlegg(journalpostId, it.dokumentInfoId) }.toSet()
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `bestilling med arenaSaksId går igjennom for brevtype som journalføres på Arena-sak`(brukV3: Boolean) {
-        val bestilling = opprettBrevbestilling(
-            brukV3 = brukV3,
-            brevtype = Brevtype.VEDTAK_11_12_ARENA,
-            ferdigstillAutomatisk = false,
-            arenaSaksId = ArenaSaksId("arena-123"),
-        ).brevbestilling
+    @Test
+    fun `bestilling med arenaSaksId går igjennom for brevtype som journalføres på Arena-sak`() {
+        val bestilling = opprettArenaBestilling().brevbestilling
 
         assertThat(hentBestilling(bestilling.referanse).arenaSaksId).isEqualTo(ArenaSaksId("arena-123"))
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `validering feiler dersom feature toggle for Arena-brev er av`(brukV3: Boolean) {
+    @Test
+    fun `validering feiler dersom feature toggle for Arena-brev er av`() {
         unleashGateway = FakeUnleashGateway()
 
-        val exception = assertThrows<ValideringsfeilException> {
-            opprettBrevbestilling(
-                brukV3 = brukV3,
-                brevtype = Brevtype.VEDTAK_11_12_ARENA,
-                ferdigstillAutomatisk = false,
-                arenaSaksId = ArenaSaksId("arena-123"),
-            )
-        }
+        val exception = assertThrows<ValideringsfeilException> { opprettArenaBestilling() }
         assertThat(exception.message).endsWith("er ikke aktivert.")
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `validering feiler dersom brevtype som journalføres på Arena-sak mangler arenaSaksId`(brukV3: Boolean) {
-        val exception = assertThrows<ValideringsfeilException> {
-            opprettBrevbestilling(
-                brukV3 = brukV3,
-                brevtype = Brevtype.VEDTAK_11_12_ARENA,
-                ferdigstillAutomatisk = false,
-                arenaSaksId = null,
-            )
-        }
+    @Test
+    fun `validering feiler dersom brevtype som journalføres på Arena-sak mangler arenaSaksId`() {
+        val exception = assertThrows<ValideringsfeilException> { opprettArenaBestilling(arenaSaksId = null) }
         assertThat(exception.message).endsWith("krever arenaSaksId.")
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `validering feiler dersom arenaSaksId er blank`(brukV3: Boolean) {
+    @Test
+    fun `validering feiler dersom arenaSaksId er blank`() {
         val exception = assertThrows<ValideringsfeilException> {
-            opprettBrevbestilling(
-                brukV3 = brukV3,
-                brevtype = Brevtype.VEDTAK_11_12_ARENA,
-                ferdigstillAutomatisk = false,
-                arenaSaksId = ArenaSaksId(" "),
-            )
+            opprettArenaBestilling(arenaSaksId = ArenaSaksId(" "))
         }
         assertThat(exception.message).endsWith("krever arenaSaksId.")
     }
@@ -245,20 +218,40 @@ class BestillingValideringTest : IntegrationTest() {
         assertThat(exception.message).endsWith("støtter ikke arenaSaksId.")
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `validering feiler dersom brevtype som journalføres på Arena-sak har vedlegg`(brukV3: Boolean) {
+    @Test
+    fun `validering feiler dersom brevtype som journalføres på Arena-sak har vedlegg`() {
         val exception = assertThrows<ValideringsfeilException> {
-            opprettBrevbestilling(
-                brukV3 = brukV3,
-                brevtype = Brevtype.VEDTAK_11_12_ARENA,
-                ferdigstillAutomatisk = false,
-                arenaSaksId = ArenaSaksId("arena-123"),
-                vedlegg = setOf(Vedlegg(randomJournalpostId(), randomDokumentInfoId())),
-            )
+            opprettArenaBestilling(vedlegg = setOf(Vedlegg(randomJournalpostId(), randomDokumentInfoId())))
         }
         assertThat(exception.message).endsWith("støtter ikke vedlegg.")
     }
+
+    @Test
+    fun `validering feiler dersom brevtype som journalføres på Arena-sak ikke ferdigstilles automatisk`() {
+        val exception = assertThrows<ValideringsfeilException> {
+            opprettArenaBestilling(ferdigstillAutomatisk = false)
+        }
+        assertThat(exception.message).endsWith("må ferdigstilles automatisk.")
+    }
+
+    @Test
+    fun `v2 avviser brevtype som journalføres på Arena-sak`() {
+        val exception = assertThrows<ValideringsfeilException> { opprettArenaBestilling(brukV3 = false) }
+        assertThat(exception.message).endsWith("støttes ikke i v2. Bruk /api/v3/bestill.")
+    }
+
+    private fun opprettArenaBestilling(
+        brukV3: Boolean = true,
+        ferdigstillAutomatisk: Boolean = true,
+        arenaSaksId: ArenaSaksId? = ArenaSaksId("arena-123"),
+        vedlegg: Set<Vedlegg> = emptySet(),
+    ) = opprettBrevbestilling(
+        brukV3 = brukV3,
+        brevtype = Brevtype.VEDTAK_11_12_ARENA,
+        ferdigstillAutomatisk = ferdigstillAutomatisk,
+        arenaSaksId = arenaSaksId,
+        vedlegg = vedlegg,
+    )
 
     private fun validerFeilVedBestilling(
         brukV3: Boolean,

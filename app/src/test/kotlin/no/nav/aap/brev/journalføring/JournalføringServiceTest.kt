@@ -11,6 +11,9 @@ import no.nav.aap.brev.bestilling.Mottaker
 import no.nav.aap.brev.bestilling.MottakerRepositoryImpl
 import no.nav.aap.brev.bestilling.NavnOgAdresse
 import no.nav.aap.brev.kontrakt.Brevtype
+import no.nav.aap.brev.kontrakt.Status
+import no.nav.aap.brev.prosessering.ProsesserStegService
+import no.nav.aap.brev.prosessering.ProsesseringStatus
 import no.nav.aap.brev.test.fakes.journalpostForBestilling
 import no.nav.aap.brev.test.fakes.mottattJournalpostRequest
 import no.nav.aap.brev.test.randomBehandlingReferanse
@@ -18,6 +21,7 @@ import no.nav.aap.brev.test.randomJournalpostId
 import no.nav.aap.komponenter.dbconnect.transaction
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -172,19 +176,23 @@ class JournalføringServiceTest : IntegrationTest() {
         assertThat(request.sak.fagsaksystem).isEqualTo("KELVIN")
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = [true, false])
-    fun `journalfører på Arena-sak med arenaSaksId`(brukV3: Boolean) {
+    @Test
+    fun `sender Arena-brev automatisk og journalfører på Arena-sak`() {
         val arenaSaksId = ArenaSaksId("arena-123")
         val bestilling = opprettBrevbestilling(
-            brukV3 = brukV3,
+            brukV3 = true,
             brevtype = Brevtype.VEDTAK_11_12_ARENA,
-            ferdigstillAutomatisk = false,
+            ferdigstillAutomatisk = true,
             arenaSaksId = arenaSaksId,
         ).brevbestilling
+        assertThat(bestilling.status).isEqualTo(Status.FERDIGSTILT)
 
-        val request = ferdigstillOgJournalfør(bestilling)
+        dataSource.transaction { connection ->
+            ProsesserStegService.konstruer(connection).prosesserBestilling(bestilling.referanse)
+        }
 
+        assertThat(hentBestilling(bestilling.referanse).prosesseringStatus).isEqualTo(ProsesseringStatus.FERDIG)
+        val request = checkNotNull(mottattJournalpostRequest("${bestilling.referanse.referanse}-1"))
         assertThat(request.sak.fagsakId).isEqualTo(arenaSaksId.id)
         assertThat(request.sak.fagsaksystem).isEqualTo("AO01")
     }
