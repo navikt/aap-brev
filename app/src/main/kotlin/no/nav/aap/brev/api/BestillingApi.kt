@@ -123,9 +123,6 @@ fun NormalOpenAPIRoute.bestillingApi(dataSource: DataSource, personinfoGateway: 
                                     arenaSaksId = request.arenaSaksId?.let { ArenaSaksId(it) },
                                 )
                             }
-                            // Midlertidig: logger hele bestillingen for lokal testing. Fjernes før merge.
-                            if (Miljø.erLokal())
-                                logger.info("/v3/bestill brevbestilling: ${bestillingResultat.brevbestilling}")
                             val httpStatusCode = if (bestillingResultat.alleredeOpprettet) {
                                 HttpStatusCode.Conflict
                             } else {
