@@ -10,6 +10,7 @@ import no.nav.aap.brev.bestilling.Pdf
 import no.nav.aap.brev.bestilling.PdfService
 import no.nav.aap.brev.bestilling.Personinfo
 import no.nav.aap.brev.bestilling.PersoninfoGateway
+import no.nav.aap.brev.bestilling.journalføresPåArenasak
 import no.nav.aap.brev.journalføring.JournalføringData.MottakerType
 import no.nav.aap.brev.person.PdlGateway
 import no.nav.aap.komponenter.dbconnect.DBConnection
@@ -97,7 +98,7 @@ class JournalføringService(
             mottakerIdent = mottaker.ident,
             mottakerType = mottaker.identType?.let { MottakerType.valueOf(it.name) },
             mottakerNavn = mottaker.navnOgAdresse?.navn,
-            saksnummer = bestilling.saksnummer,
+            fagsak = journalføringsfagsak(bestilling),
             eksternReferanseId = mottaker.bestillingMottakerReferanse,
             tittelJournalpost = tittelJournalpost,
             tittelBrev = tittelBrev,
@@ -142,5 +143,15 @@ class JournalføringService(
 
     private fun ferdigstillVedOpprettelseAvJournalpost(bestilling: Brevbestilling): Boolean {
         return bestilling.vedlegg.isEmpty()
+    }
+
+    private fun journalføringsfagsak(bestilling: Brevbestilling): Fagsak {
+        if (bestilling.brevtype.journalføresPåArenasak()) {
+            val arenaSaksId = checkNotNull(bestilling.arenaSaksId) {
+                "Brevtype ${bestilling.brevtype} krever arenaSaksId for journalføring."
+            }
+            return Fagsak(arenaSaksId.id, Fagsaksystem.ARENA)
+        }
+        return Fagsak(bestilling.saksnummer.nummer, Fagsaksystem.KELVIN)
     }
 }

@@ -41,7 +41,7 @@ fun randomDokumentInfoId(): DokumentInfoId {
 }
 
 fun randomBrevtype(): Brevtype {
-    return Brevtype.entries.random()
+    return Brevtype.entries.filterNot { it == Brevtype.VEDTAK_11_12_ARENA }.random()
 }
 
 fun randomSpråk(): Språk {

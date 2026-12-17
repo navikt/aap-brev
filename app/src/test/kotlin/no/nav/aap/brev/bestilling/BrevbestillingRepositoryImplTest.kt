@@ -37,6 +37,28 @@ class BrevbestillingRepositoryImplTest {
     fun tearDown() = dataSource.close()
 
     @Test
+    fun `lagrer og henter arenaSaksId`() {
+        dataSource.transaction { connection ->
+            val brevbestillingRepository = BrevbestillingRepositoryImpl(connection)
+            val arenaSaksId = ArenaSaksId("arena-123")
+
+            val bestilling = brevbestillingRepository.opprettBestilling(
+                saksnummer = randomSaksnummer(),
+                brukerIdent = randomBrukerIdent(),
+                behandlingReferanse = randomBehandlingReferanse(),
+                unikReferanse = randomUnikReferanse(),
+                brevtype = Brevtype.VEDTAK_11_12_ARENA,
+                språk = Språk.NB,
+                vedlegg = emptySet(),
+                arenaSaksId = arenaSaksId,
+            )
+
+            assertEquals(arenaSaksId, bestilling.arenaSaksId)
+            assertEquals(arenaSaksId, brevbestillingRepository.hent(bestilling.referanse).arenaSaksId)
+        }
+    }
+
+    @Test
     fun `lagrer, henter og oppdaterer`() {
         dataSource.transaction { connection ->
             val brevbestillingRepository = BrevbestillingRepositoryImpl(connection)
@@ -115,6 +137,7 @@ class BrevbestillingRepositoryImplTest {
             assertEquals(brevtype, bestilling.brevtype)
             assertEquals(språk, bestilling.språk)
             assertEquals(vedlegg, bestilling.vedlegg)
+            assertNull(bestilling.arenaSaksId)
             assertNull(bestilling.brev)
             assertNull(bestilling.status)
             assertNull(bestilling.prosesseringStatus)

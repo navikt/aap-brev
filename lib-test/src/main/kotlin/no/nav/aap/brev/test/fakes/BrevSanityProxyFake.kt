@@ -146,6 +146,7 @@ fun Application.brevSanityProxyFake() {
                 Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_12,
                 Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_26,
                 Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_27,
+                Brevtype.VEDTAK_11_12_ARENA,
                     -> brev()
             }
             call.respond(brev)
@@ -154,7 +155,9 @@ fun Application.brevSanityProxyFake() {
             val brevtype = Brevtype.valueOf(checkNotNull(call.queryParameters.get("brevtype")))
             val brevmal = when (brevtype) {
                 Brevtype.FORVALTNINGSMELDING,
-                Brevtype.VARSEL_OM_BESTILLING -> BrevmalBuilder.builder {
+                Brevtype.FORVALTNINGSMELDING_KANT_I_KANT,
+                Brevtype.VARSEL_OM_BESTILLING,
+                Brevtype.VEDTAK_11_12_ARENA -> BrevmalBuilder.builder {
                     kanSendesAutomatisk = true
                     delmal {
                         obligatorisk = true

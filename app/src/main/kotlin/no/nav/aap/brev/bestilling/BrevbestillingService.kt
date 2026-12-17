@@ -20,6 +20,9 @@ import no.nav.aap.brev.kontrakt.Status
 import no.nav.aap.brev.prosessering.ProsesserBrevbestillingJobbUtfører
 import no.nav.aap.brev.prosessering.ProsesseringStatus
 import no.nav.aap.brev.prosessering.medBestillingsreferanse
+import no.nav.aap.brev.unleash.BrevFeature
+import no.nav.aap.brev.unleash.UnleashGateway
+import no.nav.aap.brev.unleash.UnleashGatewayImpl
 import no.nav.aap.komponenter.dbconnect.DBConnection
 import no.nav.aap.komponenter.json.DefaultJsonMapper
 import no.nav.aap.motor.FlytJobbRepository
@@ -34,11 +37,13 @@ class BrevbestillingService(
     private val brevinnholdService: BrevinnholdService,
     private val faktagrunnlagService: FaktagrunnlagService,
     private val brevbyggerService: BrevbyggerService,
+    private val unleashGateway: UnleashGateway,
 ) {
 
     companion object {
         fun konstruer(
             connection: DBConnection,
+            unleashGateway: UnleashGateway = UnleashGatewayImpl,
         ): BrevbestillingService {
             return BrevbestillingService(
                 brevbestillingRepository = BrevbestillingRepository.konstruer(connection),
@@ -48,6 +53,7 @@ class BrevbestillingService(
                 brevinnholdService = BrevinnholdService.konstruer(connection),
                 faktagrunnlagService = FaktagrunnlagService.konstruer(connection),
                 brevbyggerService = BrevbyggerService.konstruer(connection),
+                unleashGateway = unleashGateway,
             )
         }
     }
@@ -64,7 +70,13 @@ class BrevbestillingService(
         faktagrunnlag: Set<Faktagrunnlag>,
         vedlegg: Set<Vedlegg>,
         ferdigstillAutomatisk: Boolean,
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
+        valider(!brevtype.journalføresPåArenasak()) {
+            "Brevtype $brevtype støttes ikke i v2. Bruk /api/v3/bestill."
+        }
+        validerForespørsel(brevtype, vedlegg, ferdigstillAutomatisk, arenaSaksId)
+
         val resultat = opprettBestilling(
             saksnummer = saksnummer,
             brukerIdent = brukerIdent,
@@ -73,6 +85,7 @@ class BrevbestillingService(
             brevtype = brevtype,
             språk = språk,
             vedlegg = vedlegg,
+            arenaSaksId = arenaSaksId,
         )
 
         if (resultat.alleredeOpprettet) {
@@ -120,7 +133,10 @@ class BrevbestillingService(
         vedlegg: Set<Vedlegg>,
         ferdigstillAutomatisk: Boolean,
         signaturer: List<SignaturGrunnlag> = emptyList(),
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
+        validerForespørsel(brevtype, vedlegg, ferdigstillAutomatisk, arenaSaksId)
+
         val resultat = opprettBestilling(
             saksnummer = saksnummer,
             brukerIdent = brukerIdent,
@@ -129,6 +145,7 @@ class BrevbestillingService(
             brevtype = brevtype,
             språk = språk,
             vedlegg = vedlegg,
+            arenaSaksId = arenaSaksId,
         )
 
         if (resultat.alleredeOpprettet) {
@@ -178,6 +195,7 @@ class BrevbestillingService(
         brevtype: Brevtype,
         språk: Språk,
         vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId?,
     ): OpprettBrevbestillingResultat {
         val eksisterendeBestilling = brevbestillingRepository.hent(unikReferanse)
         if (eksisterendeBestilling != null) {
@@ -190,6 +208,7 @@ class BrevbestillingService(
                     brevtype = brevtype,
                     språk = språk,
                     vedlegg = vedlegg,
+                    arenaSaksId = arenaSaksId,
                 )
             ) {
                 log.info("Fant eksisterende bestilling med referanse=${eksisterendeBestilling.referanse.referanse}")
@@ -202,7 +221,7 @@ class BrevbestillingService(
             }
         }
 
-        validerBestilling(saksnummer, vedlegg)
+        validerBestilling(saksnummer, brevtype, vedlegg)
 
         val bestilling = brevbestillingRepository.opprettBestilling(
             saksnummer = saksnummer,
@@ -212,6 +231,7 @@ class BrevbestillingService(
             brevtype = brevtype,
             språk = språk,
             vedlegg = vedlegg,
+            arenaSaksId = arenaSaksId,
         )
 
         log.info("Bestilling opprettet med referanse=${bestilling.referanse.referanse}")
@@ -335,7 +355,44 @@ class BrevbestillingService(
         )
     }
 
-    private fun validerBestilling(saksnummer: Saksnummer, vedlegg: Set<Vedlegg>) {
+    // Sjekker som bare avhenger av forespørselen. Kjøres før duplikatsjekken,
+    // siden en gyldig duplikat alltid består dem.
+    private fun validerForespørsel(
+        brevtype: Brevtype,
+        vedlegg: Set<Vedlegg>,
+        ferdigstillAutomatisk: Boolean,
+        arenaSaksId: ArenaSaksId?,
+    ) {
+        if (brevtype.journalføresPåArenasak()) {
+            valider(arenaSaksId != null && arenaSaksId.id.isNotBlank()) {
+                "Brevtype $brevtype krever arenaSaksId."
+            }
+            valider(vedlegg.isEmpty()) {
+                "Brevtype $brevtype støtter ikke vedlegg."
+            }
+            valider(ferdigstillAutomatisk) {
+                "Brevtype $brevtype må ferdigstilles automatisk."
+            }
+        } else {
+            valider(arenaSaksId == null) {
+                "Brevtype $brevtype støtter ikke arenaSaksId."
+            }
+        }
+    }
+
+    // Sjekker som avhenger av tilstand utenfor forespørselen (toggle, arkiv). Kjøres etter
+    // duplikatsjekken, slik at nye forsøk på en eksisterende bestilling gir samme svar.
+    private fun validerBestilling(
+        saksnummer: Saksnummer,
+        brevtype: Brevtype,
+        vedlegg: Set<Vedlegg>,
+    ) {
+        if (brevtype.journalføresPåArenasak()) {
+            valider(unleashGateway.isEnabled(BrevFeature.Vedtak1112Arena)) {
+                "Brevtype $brevtype er ikke aktivert."
+            }
+        }
+
         if (vedlegg.isNotEmpty()) {
             vedlegg.forEach { (journalpostId, dokumentInfoId) ->
                 val journalpost = arkivoppslagGateway.hentJournalpost(journalpostId)
@@ -394,8 +451,10 @@ class BrevbestillingService(
         brevtype: Brevtype,
         språk: Språk,
         vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId?,
     ): Boolean {
         return eksisterendeBestilling.saksnummer == saksnummer &&
+                eksisterendeBestilling.arenaSaksId == arenaSaksId &&
                 eksisterendeBestilling.brukerIdent == brukerIdent &&
                 eksisterendeBestilling.behandlingReferanse == behandlingReferanse &&
                 eksisterendeBestilling.unikReferanse == unikReferanse &&

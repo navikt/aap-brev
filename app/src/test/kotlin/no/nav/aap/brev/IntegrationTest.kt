@@ -1,5 +1,6 @@
 package no.nav.aap.brev
 
+import no.nav.aap.brev.bestilling.ArenaSaksId
 import no.nav.aap.brev.bestilling.BehandlingReferanse
 import no.nav.aap.brev.bestilling.Brevbestilling
 import no.nav.aap.brev.bestilling.BrevbestillingId
@@ -17,6 +18,8 @@ import no.nav.aap.brev.kontrakt.Faktagrunnlag
 import no.nav.aap.brev.kontrakt.Språk
 import no.nav.aap.brev.kontrakt.Status
 import no.nav.aap.brev.no.nav.aap.brev.test.Fakes
+import no.nav.aap.brev.test.fakes.FakeUnleashGateway
+import no.nav.aap.brev.unleash.BrevFeature
 import no.nav.aap.brev.test.randomBehandlingReferanse
 import no.nav.aap.brev.test.randomBrevtype
 import no.nav.aap.brev.test.randomBrukerIdent
@@ -42,10 +45,12 @@ abstract class IntegrationTest {
     }
 
     lateinit var dataSource: TestDataSource
+    lateinit var unleashGateway: FakeUnleashGateway
 
     @BeforeEach
     fun setup() {
         dataSource = TestDataSource()
+        unleashGateway = FakeUnleashGateway(*BrevFeature.entries.toTypedArray())
     }
 
     @AfterEach
@@ -62,9 +67,10 @@ abstract class IntegrationTest {
         faktagrunnlag: Set<Faktagrunnlag> = emptySet(),
         vedlegg: Set<Vedlegg> = emptySet(),
         ferdigstillAutomatisk: Boolean = Random.nextBoolean(),
+        arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         return dataSource.transaction { connection ->
-            val brevbestillingService = BrevbestillingService.konstruer(connection)
+            val brevbestillingService = BrevbestillingService.konstruer(connection, unleashGateway)
             if (brukV3) {
                 brevbestillingService.opprettBestillingV3(
                     saksnummer = saksnummer,
@@ -76,6 +82,7 @@ abstract class IntegrationTest {
                     faktagrunnlag = faktagrunnlag,
                     vedlegg = vedlegg,
                     ferdigstillAutomatisk = ferdigstillAutomatisk,
+                    arenaSaksId = arenaSaksId,
                 )
             } else {
                 brevbestillingService.opprettBestillingV2(
@@ -88,6 +95,7 @@ abstract class IntegrationTest {
                     faktagrunnlag = faktagrunnlag,
                     vedlegg = vedlegg,
                     ferdigstillAutomatisk = ferdigstillAutomatisk,
+                    arenaSaksId = arenaSaksId,
                 )
 
             }

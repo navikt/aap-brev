@@ -74,6 +74,7 @@ class DokdistfordelingGateway : DistribusjonGateway {
             Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_12,
             Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_26,
             Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_27,
+            Brevtype.VEDTAK_11_12_ARENA,
                 -> Distribusjonstype.VEDTAK
 
             Brevtype.FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT,

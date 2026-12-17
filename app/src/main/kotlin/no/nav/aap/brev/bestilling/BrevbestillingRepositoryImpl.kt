@@ -25,11 +25,12 @@ internal class BrevbestillingRepositoryImpl(private val connection: DBConnection
         brevtype: Brevtype,
         språk: Språk,
         vedlegg: Set<Vedlegg>,
+        arenaSaksId: ArenaSaksId?,
     ): Brevbestilling {
         val referanse: UUID = UUID.randomUUID()
         val query = """
-            INSERT INTO BREVBESTILLING (SAKSNUMMER, BRUKER_IDENT, REFERANSE, BEHANDLING_REFERANSE, SPRAK, BREVTYPE, UNIK_REFERANSE)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO BREVBESTILLING (SAKSNUMMER, BRUKER_IDENT, REFERANSE, BEHANDLING_REFERANSE, SPRAK, BREVTYPE, UNIK_REFERANSE, ARENA_SAKS_ID)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """.trimIndent()
 
         val id =
@@ -42,6 +43,7 @@ internal class BrevbestillingRepositoryImpl(private val connection: DBConnection
                     setEnumName(5, språk)
                     setEnumName(6, brevtype)
                     setString(7, unikReferanse.referanse)
+                    setString(8, arenaSaksId?.id)
                 }
             }
 
@@ -145,6 +147,7 @@ internal class BrevbestillingRepositoryImpl(private val connection: DBConnection
             status = row.getEnumOrNull("STATUS"),
             prosesseringStatus = row.getEnumOrNull("PROSESSERING_STATUS"),
             vedlegg = hentVedlegg(id).toSet(),
+            arenaSaksId = row.getStringOrNull("ARENA_SAKS_ID")?.let { ArenaSaksId(it) },
         )
     }
 
