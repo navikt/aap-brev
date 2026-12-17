@@ -5,6 +5,7 @@ import no.nav.aap.brev.arkivoppslag.Journalpost
 import no.nav.aap.brev.feil.ValideringsfeilException
 import no.nav.aap.brev.kontrakt.Brevtype
 import no.nav.aap.brev.kontrakt.Språk
+import no.nav.aap.brev.test.fakes.FakeUnleashGateway
 import no.nav.aap.brev.test.fakes.gittJournalpostIArkivet
 import no.nav.aap.brev.test.randomBehandlingReferanse
 import no.nav.aap.brev.test.randomBrukerIdent
@@ -184,6 +185,22 @@ class BestillingValideringTest : IntegrationTest() {
         ).brevbestilling
 
         assertThat(hentBestilling(bestilling.referanse).arenaSaksId).isEqualTo(ArenaSaksId("arena-123"))
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `validering feiler dersom feature toggle for Arena-brev er av`(brukV3: Boolean) {
+        unleashGateway = FakeUnleashGateway()
+
+        val exception = assertThrows<ValideringsfeilException> {
+            opprettBrevbestilling(
+                brukV3 = brukV3,
+                brevtype = Brevtype.VEDTAK_11_12_ARENA,
+                ferdigstillAutomatisk = false,
+                arenaSaksId = ArenaSaksId("arena-123"),
+            )
+        }
+        assertThat(exception.message).endsWith("er ikke aktivert.")
     }
 
     @ParameterizedTest

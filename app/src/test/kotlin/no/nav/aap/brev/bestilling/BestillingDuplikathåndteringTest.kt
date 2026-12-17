@@ -71,7 +71,7 @@ class BestillingDuplikathåndteringTest : IntegrationTest() {
         arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         return dataSource.transaction { connection ->
-            val brevbestillingService = BrevbestillingService.konstruer(connection)
+            val brevbestillingService = BrevbestillingService.konstruer(connection, unleashGateway)
             if (brukV3) {
                 brevbestillingService.opprettBestillingV3(
                     saksnummer = saksnummer,

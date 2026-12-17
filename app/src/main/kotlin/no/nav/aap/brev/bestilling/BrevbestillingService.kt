@@ -20,6 +20,9 @@ import no.nav.aap.brev.kontrakt.Status
 import no.nav.aap.brev.prosessering.ProsesserBrevbestillingJobbUtfører
 import no.nav.aap.brev.prosessering.ProsesseringStatus
 import no.nav.aap.brev.prosessering.medBestillingsreferanse
+import no.nav.aap.brev.unleash.BrevFeature
+import no.nav.aap.brev.unleash.UnleashGateway
+import no.nav.aap.brev.unleash.UnleashGatewayImpl
 import no.nav.aap.komponenter.dbconnect.DBConnection
 import no.nav.aap.komponenter.json.DefaultJsonMapper
 import no.nav.aap.motor.FlytJobbRepository
@@ -34,11 +37,13 @@ class BrevbestillingService(
     private val brevinnholdService: BrevinnholdService,
     private val faktagrunnlagService: FaktagrunnlagService,
     private val brevbyggerService: BrevbyggerService,
+    private val unleashGateway: UnleashGateway,
 ) {
 
     companion object {
         fun konstruer(
             connection: DBConnection,
+            unleashGateway: UnleashGateway = UnleashGatewayImpl,
         ): BrevbestillingService {
             return BrevbestillingService(
                 brevbestillingRepository = BrevbestillingRepository.konstruer(connection),
@@ -48,6 +53,7 @@ class BrevbestillingService(
                 brevinnholdService = BrevinnholdService.konstruer(connection),
                 faktagrunnlagService = FaktagrunnlagService.konstruer(connection),
                 brevbyggerService = BrevbyggerService.konstruer(connection),
+                unleashGateway = unleashGateway,
             )
         }
     }
@@ -349,6 +355,9 @@ class BrevbestillingService(
         arenaSaksId: ArenaSaksId?,
     ) {
         if (brevtype.journalføresPåArenasak()) {
+            valider(unleashGateway.isEnabled(BrevFeature.Vedtak1112Arena)) {
+                "Brevtype $brevtype er ikke aktivert."
+            }
             valider(arenaSaksId != null && arenaSaksId.id.isNotBlank()) {
                 "Brevtype $brevtype krever arenaSaksId."
             }

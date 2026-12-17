@@ -18,6 +18,8 @@ import no.nav.aap.brev.kontrakt.Faktagrunnlag
 import no.nav.aap.brev.kontrakt.Språk
 import no.nav.aap.brev.kontrakt.Status
 import no.nav.aap.brev.no.nav.aap.brev.test.Fakes
+import no.nav.aap.brev.test.fakes.FakeUnleashGateway
+import no.nav.aap.brev.unleash.BrevFeature
 import no.nav.aap.brev.test.randomBehandlingReferanse
 import no.nav.aap.brev.test.randomBrevtype
 import no.nav.aap.brev.test.randomBrukerIdent
@@ -43,10 +45,12 @@ abstract class IntegrationTest {
     }
 
     lateinit var dataSource: TestDataSource
+    lateinit var unleashGateway: FakeUnleashGateway
 
     @BeforeEach
     fun setup() {
         dataSource = TestDataSource()
+        unleashGateway = FakeUnleashGateway(*BrevFeature.entries.toTypedArray())
     }
 
     @AfterEach
@@ -66,7 +70,7 @@ abstract class IntegrationTest {
         arenaSaksId: ArenaSaksId? = null,
     ): OpprettBrevbestillingResultat {
         return dataSource.transaction { connection ->
-            val brevbestillingService = BrevbestillingService.konstruer(connection)
+            val brevbestillingService = BrevbestillingService.konstruer(connection, unleashGateway)
             if (brukV3) {
                 brevbestillingService.opprettBestillingV3(
                     saksnummer = saksnummer,
