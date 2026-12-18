@@ -58,8 +58,8 @@ app/src/main/kotlin/no/nav/aap/brev/
 ## Gradle-oppsett
 
 - Privat GitHub Packages krever `githubUser` og `githubPassword` i `~/.gradle/gradle.properties`.
-- Custom konvensjons-plugin ligger i `buildSrc/`.
-- Versjonshåndtering via `gradle.properties`.
+- Konvensjonspluginen ligger i det inkluderte bygget `build-logic/`.
+- Delte avhengighetsversjoner kommer fra `kelvinLibs`; lokale aliaser ligger i `gradle/libs.versions.toml`.
 
 ## Viktige miljøvariabler
 

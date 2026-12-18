@@ -3,5 +3,5 @@ plugins {
 }
 
 dependencies {
-    testImplementation(kelvinLibs.bundles.junit)
+    testImplementation(kelvinLibs.assertj.core)
 }

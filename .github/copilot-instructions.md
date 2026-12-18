@@ -6,12 +6,12 @@
 
 ## Teknologistack
 
-- **Språk**: Kotlin, JDK 21
+- **Språk**: Kotlin, JDK 25
 - **Rammeverk**: Ktor (server), aap-motor (jobbprosessering)
 - **Database**: PostgreSQL med Flyway-migrering og HikariCP
 - **Autentisering**: Entra ID (OIDC) via `aap-komponenter`
-- **Build**: Gradle med custom `aap.conventions`-plugin i `buildSrc`
-- **Testing**: JUnit 5, AssertJ, Testcontainers, MockK
+- **Build**: Gradle med `aap.conventions`-plugin i `build-logic` og den delte versjonskatalogen `kelvinLibs`
+- **Testing**: JUnit Jupiter, AssertJ, Testcontainers, MockK
 
 ## Arkitektur – Heksagonal (Ports & Adapters)
 

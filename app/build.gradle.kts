@@ -59,7 +59,6 @@ dependencies {
     implementation(kelvinLibs.unleash.client.java)
 
     testImplementation(libs.dbtest)
-    testImplementation(kelvinLibs.bundles.junit)
     testImplementation(kelvinLibs.assertj.core)
     testImplementation(kelvinLibs.testcontainers.postgresql)
 

@@ -1,5 +1,4 @@
 import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("aap.conventions")
@@ -21,7 +20,6 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             artifactId = project.name
-            version = project.findProperty("version")?.toString() ?: "0.0.0"
             from(components["java"])
         }
     }
@@ -43,5 +41,5 @@ dependencies {
 
     testImplementation(project(":lib-test"))
     testImplementation(libs.json)
-    testImplementation(kelvinLibs.bundles.junit)
+    testImplementation(kelvinLibs.assertj.core)
 }
