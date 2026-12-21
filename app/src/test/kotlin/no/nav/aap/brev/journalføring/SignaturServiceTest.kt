@@ -40,7 +40,7 @@ class SignaturServiceTest {
         val signaturer = signaturService.signaturer(
             listOf(SorterbarSignatur("navident", 0, Rolle.BESLUTTER, "1234")),
             brevtype,
-            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harStrengtFortroligAdresse = false),
+            Personinfo(personIdent = randomBrukerIdent(), navn = "navn", harFortroligAdresse = false,  harStrengtFortroligAdresse = false),
         )
 
         assertThat(signaturer).containsExactly(Signatur(navn = "Ansattnavn", enhet = "Nav Teststed"))
