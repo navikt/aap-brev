@@ -26,9 +26,11 @@ class SignaturServiceTest {
 
     @ParameterizedTest
     @EnumSource(Brevtype::class, names = [
-        "INNVILGELSE_UTENLANDSOPPHOLD",
-        "DELVIS_INNVILGELSE_UTENLANDSOPPHOLD",
-        "AVSLAG_UTENLANDSOPPHOLD",
+        "UTENLANDSOPPHOLD_AVSLAG",
+        "UTENLANDSOPPHOLD_INNVILGELSE",
+        "UTENLANDSOPPHOLD_DELVIS_INNVILGELSE",
+        "UTENLANDSOPPHOLD_ENDRET_INNVILGELSE",
+        "UTENLANDSOPPHOLD_ENDRET_AVSLAG",
     ])
     fun `vedtak om utenlandsopphold signeres med enhetsnavn`(brevtype: Brevtype) {
         every { ansattInfoGateway.hentAnsattInfo("navident") } returns AnsattInfo("navident", "Ansattnavn", "1234")
