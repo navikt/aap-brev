@@ -74,9 +74,11 @@ class DokdistfordelingGateway : DistribusjonGateway {
             Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_12,
             Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_26,
             Brevtype.VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_27,
-            Brevtype.INNVILGELSE_UTENLANDSOPPHOLD,
-            Brevtype.DELVIS_INNVILGELSE_UTENLANDSOPPHOLD,
-            Brevtype.AVSLAG_UTENLANDSOPPHOLD,
+            Brevtype.UTENLANDSOPPHOLD_AVSLAG,
+            Brevtype.UTENLANDSOPPHOLD_INNVILGELSE,
+            Brevtype.UTENLANDSOPPHOLD_DELVIS_INNVILGELSE,
+            Brevtype.UTENLANDSOPPHOLD_ENDRET_INNVILGELSE,
+            Brevtype.UTENLANDSOPPHOLD_ENDRET_AVSLAG,
                 -> Distribusjonstype.VEDTAK
 
             Brevtype.FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT,
