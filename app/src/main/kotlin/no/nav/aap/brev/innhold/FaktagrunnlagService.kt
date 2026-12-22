@@ -215,10 +215,6 @@ class FaktagrunnlagService(
                                 KjentFaktagrunnlag.FRITAK_MELDEPLIKT_PERIODER,
                                 perioderForMeldepliktFritak(faktagrunnlag, språk)
                             )
-                            put(
-                                KjentFaktagrunnlag.FRITAK_MELDEPLIKT, //TODO FJERN
-                                perioderForMeldepliktFritak(faktagrunnlag, språk)
-                            )
                         }
                     }
 
@@ -344,18 +340,6 @@ class FaktagrunnlagService(
             refusjonskravNavkontor.tilOgMed,
             språk
         )
-    }
-
-    private fun fritakMeldepliktTekst(
-        fritakMeldepliktListe: List<Faktagrunnlag.FritakMeldepliktGrunnlag.FritakMeldepliktVurdering>, språk: Språk
-    ): String {
-        return fritakMeldepliktListe.joinToString(separator = "\n") { fritakMeldeplikt ->
-            "Bruker har fritak fra meldeplikt: ${if (fritakMeldeplikt.harFritak) "Ja" else "Nei"}, " + periodeTilTekst(
-                fritakMeldeplikt.fraDato,
-                fritakMeldeplikt.tilDato,
-                språk
-            )
-        }
     }
 
     private fun BlokkInnhold.Faktagrunnlag.tilFormattertTekst(tekst: String): FormattertTekst {
