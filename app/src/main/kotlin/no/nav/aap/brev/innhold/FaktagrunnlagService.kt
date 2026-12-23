@@ -258,6 +258,22 @@ class FaktagrunnlagService(
                             ?.let { put(KjentFaktagrunnlag.NAY_KLAGE_VURDERING, it) }
                     }
 
+                    is Faktagrunnlag.SøknadUtenlandsopphold -> {
+                        put(
+                            KjentFaktagrunnlag.UTENLANDSOPPHOLD_SOKNADSDATO,
+                            faktagrunnlag.søknadsdato.formaterFullLengde(språk)
+                        )
+                        put(
+                            KjentFaktagrunnlag.UTENLANDSOPPHOLD_FOM,
+                            faktagrunnlag.fraOgMed.formaterFullLengde(språk)
+                        )
+                        put(
+                            KjentFaktagrunnlag.UTENLANDSOPPHOLD_TOM,
+                            faktagrunnlag.tilOgMed.formaterFullLengde(språk)
+                        )
+                        put(KjentFaktagrunnlag.UTENLANDSOPPHOLD_LAND, faktagrunnlag.land)
+                    }
+
                     is Faktagrunnlag.NavKontorKlagevurdering -> {
                         put(
                             KjentFaktagrunnlag.NAV_KONTOR_KLAGE_VURDERING,
