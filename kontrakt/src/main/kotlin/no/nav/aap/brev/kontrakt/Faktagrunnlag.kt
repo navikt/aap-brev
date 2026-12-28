@@ -33,6 +33,7 @@ public const val FAKTAGRUNNLAG_TYPE_FLERE_PERIODER_MED_11_6_OG_11_18: String = "
 public const val FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_6: String = "HAR_PERIODE_MED_11_6"
 public const val FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_18: String = "HAR_PERIODE_MED_11_18"
 public const val FAKTAGRUNNLAG_TYPE_FORSTEGANGSBEHANDLING: String = "FORSTEGANGSBEHANDLING"
+public const val FAKTAGRUNNLAG_TYPE_SOKNAD_UTENLANDSOPPHOLD: String = "SOKNAD_UTENLANDSOPPHOLD"
 
 public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
     AAP_FOM_DATO(FAKTAGRUNNLAG_TYPE_AAP_FOM_DATO),
@@ -61,6 +62,7 @@ public enum class FaktagrunnlagType(@JsonValue public val verdi: String) {
     HAR_PERIODE_MED_11_6(FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_6),
     HAR_PERIODE_MED_11_18(FAKTAGRUNNLAG_TYPE_HAR_PERIODE_MED_11_18),
     FORSTEGANGSBEHANDLING(FAKTAGRUNNLAG_TYPE_FORSTEGANGSBEHANDLING),
+    SOKNAD_UTENLANDSOPPHOLD(FAKTAGRUNNLAG_TYPE_SOKNAD_UTENLANDSOPPHOLD),
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type", visible = true)
@@ -320,6 +322,14 @@ public sealed class Faktagrunnlag(public val type: FaktagrunnlagType) {
     public data class Førstegangsbehandling(
         val verdi: Boolean,
     ) : Faktagrunnlag(FaktagrunnlagType.FORSTEGANGSBEHANDLING)
+
+    @JsonTypeName(FAKTAGRUNNLAG_TYPE_SOKNAD_UTENLANDSOPPHOLD)
+    public data class SøknadUtenlandsopphold(
+        val søknadsdato: LocalDate,
+        val fraOgMed: LocalDate,
+        val tilOgMed: LocalDate,
+        val land: String,
+    ) : Faktagrunnlag(FaktagrunnlagType.SOKNAD_UTENLANDSOPPHOLD)
 
     public enum class AvslagsHjemmel {
         AVSLAG_11_2,
