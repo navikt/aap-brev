@@ -271,7 +271,11 @@ class FaktagrunnlagService(
                             KjentFaktagrunnlag.UTENLANDSOPPHOLD_TOM,
                             faktagrunnlag.tilOgMed.formaterFullLengde(språk)
                         )
-                        put(KjentFaktagrunnlag.UTENLANDSOPPHOLD_LAND, faktagrunnlag.land)
+                        if (faktagrunnlag.land.isBlank()) {
+                            remove(KjentFaktagrunnlag.UTENLANDSOPPHOLD_LAND)
+                        } else {
+                            put(KjentFaktagrunnlag.UTENLANDSOPPHOLD_LAND, faktagrunnlag.land)
+                        }
                     }
 
                     is Faktagrunnlag.NavKontorKlagevurdering -> {

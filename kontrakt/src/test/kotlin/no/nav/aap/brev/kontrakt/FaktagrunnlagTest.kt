@@ -14,7 +14,7 @@ class FaktagrunnlagTest {
                 "søknadsdato": "2026-03-03",
                 "fraOgMed": "2026-04-04",
                 "tilOgMed": "2026-05-05",
-                "land": "Spania"
+                "land": "Armenia"
             }
         """.trimIndent()
         val faktagrunnlag = DefaultJsonMapper.fromJson<Faktagrunnlag>(json)
@@ -25,7 +25,7 @@ class FaktagrunnlagTest {
                 søknadsdato = LocalDate.of(2026, 3, 3),
                 fraOgMed = LocalDate.of(2026, 4, 4),
                 tilOgMed = LocalDate.of(2026, 5, 5),
-                land = "Spania",
+                land = "Armenia",
             )
         )
         assertThat(mapper.readTree(mapper.writeValueAsString(faktagrunnlag))).isEqualTo(mapper.readTree(json))
